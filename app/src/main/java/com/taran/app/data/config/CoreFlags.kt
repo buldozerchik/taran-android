@@ -26,7 +26,8 @@ object Provider {
     const val RELAY = "vk"
     /** Без реле: DTLS+OBF прямо на peer; не спасает, если IP VPS недоступен. */
     const val DIRECT = "direct"
-    val VALUES = listOf(RELAY, DIRECT)
+    const val CUSTOM = "custom"
+    val VALUES = listOf(RELAY, CUSTOM, DIRECT)
 }
 
 object ObfProfile {

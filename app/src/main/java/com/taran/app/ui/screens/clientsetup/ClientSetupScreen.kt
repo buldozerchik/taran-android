@@ -83,9 +83,9 @@ fun ClientSetupScreen(
     val context = LocalContext.current
 
     // remember (не rememberSaveable), чтобы не восстанавливать stale-поля из bundle.
-    val fieldsKey = serverId ?: snapshot.activeId
+    val fieldsKey = "${serverId ?: snapshot.activeId}:${saved.provider}"
     var serverAddress by remember(fieldsKey) { mutableStateOf(saved.serverAddress) }
-    var callLink       by remember(fieldsKey) { mutableStateOf(saved.callLink) }
+    var callLink       by remember(fieldsKey, saved.provider) { mutableStateOf(saved.connectionLink) }
     var threads      by remember(fieldsKey) { mutableFloatStateOf(saved.threads.toFloat()) }
     var streamsPerCred by remember(fieldsKey) { mutableFloatStateOf(saved.streamsPerCred.toFloat()) }
     var localPort    by remember(fieldsKey) { mutableStateOf(saved.localPort) }
@@ -98,7 +98,7 @@ fun ClientSetupScreen(
     LaunchedEffect(fieldsKey, saved) {
         if (fieldsDirty) return@LaunchedEffect
         serverAddress = saved.serverAddress
-        callLink = saved.callLink
+        callLink = saved.connectionLink
         threads = saved.threads.toFloat()
         streamsPerCred = saved.streamsPerCred.toFloat()
         localPort = saved.localPort
@@ -183,16 +183,17 @@ fun ClientSetupScreen(
                 ConnectionCard(
                     serverAddress = serverAddress,
                     onServerAddress = { serverAddress = it; fieldsDirty = true },
-                    showCallLink = saved.provider == Provider.RELAY,
+                    showCallLink = saved.provider != Provider.DIRECT,
                     callLink = callLink,
                     onCallLink = { callLink = it; fieldsDirty = true },
                     localPort = localPort,
                     onLocalPort = { localPort = it; fieldsDirty = true },
-                    privacyMode = privacyMode
+                    privacyMode = privacyMode,
+                    custom = saved.provider == Provider.CUSTOM
                 )
 
                 // В direct поток всегда один (toCoreJson) - настраивать нечего.
-                if (saved.provider == Provider.RELAY) {
+                if (saved.provider != Provider.DIRECT) {
                     PerformanceCard(
                         threads = threads,
                         // потоки-на-аккаунт не могут превышать общее число потоков
@@ -217,7 +218,7 @@ fun ClientSetupScreen(
                 )
 
                 // Транспорт до реле и свой TURN - всё про relay; direct их игнорирует.
-                if (saved.provider == Provider.RELAY) {
+                if (saved.provider != Provider.DIRECT) {
                     AdvancedSection(
                         useUdp = saved.useUdp,
                         onUseUdp = { v -> clientEdit { it.copy(useUdp = v) } },

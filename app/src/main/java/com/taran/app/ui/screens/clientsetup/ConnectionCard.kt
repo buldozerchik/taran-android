@@ -22,7 +22,8 @@ internal fun ConnectionCard(
     onCallLink: (String) -> Unit,
     localPort: String,
     onLocalPort: (String) -> Unit,
-    privacyMode: Boolean
+    privacyMode: Boolean,
+    custom: Boolean = false
 ) {
     SectionLabel(stringResource(R.string.connection_title))
     SettingsCard {
@@ -43,9 +44,9 @@ internal fun ConnectionCard(
                 LabeledTextField(
                     value = callLink.redact(privacyMode),
                     onValueChange = { if (!privacyMode) onCallLink(it) },
-                    labelRes = R.string.call_link_label,
+                    labelRes = if (custom) R.string.custom_conference_url else R.string.call_link_label,
                     placeholderRes = R.string.call_link_placeholder,
-                    supportingRes = R.string.call_link_support,
+                    supportingRes = if (custom) R.string.custom_description else R.string.call_link_support,
                     readOnly = privacyMode,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri)
                 )

@@ -88,6 +88,7 @@ fun AppNavigation(
     }
 
     val status by proxyViewModel.status.collectAsStateWithLifecycle()
+    com.taran.app.ui.screens.custom.CustomConferenceHost()
     val vkAuth by vkAuthViewModel.state.collectAsStateWithLifecycle()
     val initialTgSubscribeShown by settingsViewModel.initialTgSubscribeShown.collectAsStateWithLifecycle()
     val initialSuppressTgPrompt by settingsViewModel.initialSuppressTgPrompt.collectAsStateWithLifecycle()

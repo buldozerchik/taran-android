@@ -1,5 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="provider_custom" translatable="false">Custom</string>
+    <string name="custom_description">Экспериментальный режим: откройте страницу конференции и войдите как обычно. Taran попробует получить TURN-доступ. Для подключения нажмите кнопку запуска.</string>
+    <string name="custom_conference_url">HTTPS-ссылка конференции</string>
+    <string name="custom_waiting">Войдите в конференцию. Ожидаем параметры TURN от страницы…</string>
+    <string name="custom_checking">Проверяем канал через реле до вашего сервера Taran…</string>
+    <string name="custom_verified">Канал проверен. Страница остаётся открытой до отключения.</string>
+    <string name="custom_probe_failed">Канал не прошёл проверку. Проверьте адрес, порт и маскировку сервера, выбранный UDP/TCP. Для новой попытки перезагрузите страницу. Реле может запрещать такой трафик.</string>
+    <string name="custom_invalid_url">Укажите корректную HTTPS-ссылку конференции в настройках подключения.</string>
+    <string name="custom_update_webview">Обновите Android System WebView: необходима поддержка внедрения скрипта до загрузки страницы.</string>
+    <string name="custom_hint">Имя и пароль вводятся только на сайте. Камера и микрофон отключены. Поддерживаются стандартные WebRTC-реквизиты главной страницы; не все сервисы совместимы. Окно скроется после успешной проверки.</string>
+    <string name="custom_reload">Перезагрузить страницу</string>
+    <string name="custom_tls_error">Ошибка сертификата страницы. Подключение не разрешено.</string>
+    <string name="custom_renderer_failed">Страница конференции завершилась. Закройте окно и откройте конференцию снова.</string>
+    <string name="custom_browser_failed">Не удалось открыть страницу конференции. Проверьте доступность Android System WebView и повторите попытку.</string>
 
     <!-- HomeScreen -->
     <string name="nav_home">Главная</string>

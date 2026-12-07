@@ -101,6 +101,8 @@ fun HomeScreen(
     ) {
         if (VpnService.prepare(context) == null) {
             proxyViewModel.start()
+        } else if (clientConfig.provider == Provider.CUSTOM) {
+            com.taran.app.ui.screens.custom.CustomConference.close()
         }
     }
 
@@ -151,7 +153,7 @@ fun HomeScreen(
                 ServersSheetContent(
                     snapshot = serversSnapshot,
                     privacyMode = privacyMode,
-                    callLink = clientConfig.callLink,
+                    callLink = clientConfig.connectionLink,
                     providerLocked = status.busy,
                     vkSessionActive = vkAuth.sessionActive,
                     vkDisplayName = vkAuth.profile.displayName,
@@ -198,6 +200,8 @@ fun HomeScreen(
                             if (status.busy) {
                                 HapticUtil.perform(context, HapticUtil.Pattern.TOGGLE_OFF)
                                 proxyViewModel.stop()
+                            } else if (clientConfig.provider == Provider.CUSTOM) {
+                                com.taran.app.ui.screens.custom.CustomConference.open(context, clientConfig, serversSnapshot.active?.opts ?: com.taran.app.data.server.ServerOpts()) { startProxyWithTunnel() }
                             } else if (clientConfig.requiresVkAccount && !vkAuth.sessionActive) {
                                 HapticUtil.perform(context, HapticUtil.Pattern.CLICK)
                                 vkAuthViewModel.openWebLogin(startProxyOnSuccess = true)

@@ -145,7 +145,7 @@ fun ImportSheet(
                 modifier = Modifier.fillMaxWidth()
             )
 
-            if (link.provider == Provider.RELAY) {
+            if (link.provider != Provider.DIRECT) {
                 OutlinedTextField(
                     value = state.callLink,
                     onValueChange = viewModel::setCallLink,

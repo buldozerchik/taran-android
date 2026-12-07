@@ -142,7 +142,7 @@ fun ClientConfig.toCoreJson(
                 bond = if (tcpMode && bond) true else null,
             ),
             relay = CoreConfigJson.Relay(
-                links = listOf(callLink),
+                links = listOf(connectionLink),
                 streamsPerCred = streamsPerCred.takeIf { it > 0 }
                     ?: ClientConfig.DEFAULT_STREAMS_PER_CRED,
                 platform = CoreConfigJson.PLATFORM_MOBILE,

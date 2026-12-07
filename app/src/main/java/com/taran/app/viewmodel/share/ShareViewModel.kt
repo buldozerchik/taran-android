@@ -47,7 +47,7 @@ data class ShareUiState(
 
     val localOnly: Boolean get() = selectedServer?.ssh?.ip?.isBlank() == true
 
-    val ownerCallLink: String get() = selectedServer?.client?.callLink?.trim().orEmpty()
+    val ownerCallLink: String get() = selectedServer?.client?.connectionLink?.trim().orEmpty()
 
     val sharedCallLink: String get() = if (shareCallLink) callLinkToShare.trim() else ""
 

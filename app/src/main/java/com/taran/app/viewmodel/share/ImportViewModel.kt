@@ -137,7 +137,8 @@ class ImportViewModel(
             ssh = SshConfig(),
             client = ClientConfig(
                 serverAddress = link.peer,
-                callLink = st.callLink.trim(),
+                callLink = if (link.provider == Provider.CUSTOM) "" else st.callLink.trim(),
+                customCallLink = if (link.provider == Provider.CUSTOM) st.callLink.trim() else "",
                 provider = link.provider,
                 useUdp = link.transport == "udp",
                 bond = link.bond,

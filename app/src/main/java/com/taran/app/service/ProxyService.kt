@@ -204,13 +204,14 @@ class ProxyService : VpnService() {
         val cfg = prefs.effectiveClient(server)
         val opts = server?.opts ?: ServerOpts()
         if (!isCurrent(session)) return
+        provider = cfg.provider
         // Лог рестарта не чистим: строка "Процесс запущен" от App - единственный след того,
         // что процесс убивали, и после clearScreen от неё ничего бы не осталось.
         if (fresh) log.clearScreen()
         val startReason = if (fresh) "команда START" else "возврат сервиса"
         log.add("Сессия $session: запуск ($startReason), pid=${android.os.Process.myPid()}")
 
-        if (cfg.serverAddress.isBlank() || (cfg.provider == Provider.RELAY && cfg.callLink.isBlank())) {
+        if (cfg.serverAddress.isBlank() || (cfg.provider != Provider.DIRECT && cfg.connectionLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
             return
         }
@@ -236,7 +237,6 @@ class ProxyService : VpnService() {
         network.register()
 
         tunnelMode = cfg.wireGuardActive
-        provider = cfg.provider
         // Раздача только поверх туннеля: без tun сокеты сервера ушли бы напрямую.
         val hotspot = tunnelMode && prefs.hotspotProxyEnabledFlow.first()
         if (tunnelMode) {
@@ -494,6 +494,7 @@ class ProxyService : VpnService() {
 
     @Synchronized
     private fun teardown(reason: String) {
+        if (provider == Provider.CUSTOM) com.taran.app.ui.screens.custom.CustomConference.close()
         AutomaticCaptchaWebViewHostController.clear()
         store.setCaptcha("")
         val session = this.session

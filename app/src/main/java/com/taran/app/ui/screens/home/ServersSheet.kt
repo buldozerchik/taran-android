@@ -301,6 +301,16 @@ private fun ProviderPicker(
                 }
             }
         }
+        if (current == Provider.CUSTOM) {
+            Text(stringResource(R.string.custom_description), style = MaterialTheme.typography.bodySmall)
+            SettingsEntryRow(
+                iconRes = R.drawable.link_24px,
+                title = stringResource(R.string.custom_conference_url),
+                trailingRes = if (editable) R.drawable.edit_24px else null,
+                enabled = editable,
+                onClick = onEditCallLink
+            )
+        }
     }
 }
 

@@ -1,5 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="custom_description">Experimental: open a conference page and sign in normally. Taran will try to obtain TURN access. Press Start to connect.</string>
+    <string name="custom_conference_url">HTTPS conference link</string>
+    <string name="custom_waiting">Join the conference. Waiting for TURN configuration from the page…</string>
+    <string name="custom_checking">Checking the relay connection to your Taran server…</string>
+    <string name="custom_verified">Connection verified. The page stays open until you disconnect.</string>
+    <string name="custom_probe_failed">Verification failed. Check the server address, port, obfuscation and UDP/TCP transport. Reload the page to retry. The relay may prohibit this traffic.</string>
+    <string name="custom_invalid_url">Enter a valid HTTPS conference link in connection settings.</string>
+    <string name="custom_update_webview">Update Android System WebView. Document-start script injection is required.</string>
+    <string name="custom_hint">Enter your name and password only on the website. Camera and microphone are disabled. Standard WebRTC credentials from the main page are supported; some services are incompatible. This window hides after verification.</string>
+    <string name="custom_reload">Reload page</string>
+    <string name="custom_tls_error">The page certificate is invalid. Connection blocked.</string>
+    <string name="custom_renderer_failed">The conference page stopped. Close this window and reopen the conference.</string>
+    <string name="custom_browser_failed">Could not open the conference page. Check Android System WebView and try again.</string>
 
     <!-- HomeScreen -->
     <string name="nav_home">Home</string>

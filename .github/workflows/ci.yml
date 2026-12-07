@@ -32,6 +32,9 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Test Custom WebRTC capture
+        run: node scripts/tests/custom-turn-capture.test.cjs
+
       # Версия ядра - пин в gradle.properties, качается на preBuild (без aar не собирается
       # даже compile: биндинг gomobile лежит в нём).
       - name: Run unit tests

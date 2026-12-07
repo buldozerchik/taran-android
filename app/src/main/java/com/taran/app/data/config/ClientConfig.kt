@@ -38,8 +38,10 @@ data class ClientConfig(
     val clientId: String = "",
     // Empty in older profiles: infer the initial selection from the saved link.
     val relaySource: String = "",
-    val otherRelayCallLink: String = ""
+    val otherRelayCallLink: String = "",
+    val customCallLink: String = ""
 ) {
+    val connectionLink: String get() = if (provider == Provider.CUSTOM) customCallLink else callLink
     val usesWorkspace: Boolean
         get() = provider == Provider.RELAY && workspaceSelected
 
@@ -55,6 +57,7 @@ data class ClientConfig(
 
     fun withCallLink(link: String): ClientConfig {
         val trimmed = link.trim()
+        if (provider == Provider.CUSTOM) return copy(customCallLink = trimmed)
         val target = if (trimmed.isBlank()) this else selectWorkspace(isWorkspaceCallLink(trimmed))
         return target.copy(callLink = trimmed)
     }

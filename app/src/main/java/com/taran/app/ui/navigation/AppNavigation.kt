@@ -32,7 +32,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,7 +76,7 @@ fun AppNavigation(
 ) {
     val isInitialized by settingsViewModel.isInitialized.collectAsStateWithLifecycle()
 
-    // Не строим UI пока DataStore не загружен - иначе showTgDialog захватит
+    // Не строим UI пока DataStore не загружен - иначе showWelcomeDialog захватит
     // дефолтный tgSubscribeShown=false и диалог мигнёт у тех, кто его уже закрыл.
     if (!isInitialized) return
 
@@ -116,7 +115,7 @@ fun AppNavigation(
             .collect { navController.clearBackStack<SettingsGraph>() }
     }
 
-    var showTgDialog by rememberSaveable {
+    var showWelcomeDialog by rememberSaveable {
         mutableStateOf(!initialTgSubscribeShown && !initialSuppressTgPrompt)
     }
 
@@ -213,17 +212,11 @@ fun AppNavigation(
         )
     }
 
-    if (showTgDialog) {
-        val uriHandler = LocalUriHandler.current
-        TelegramSubscribeDialog(
-            onSubscribe = {
-                uriHandler.openUri("https://t.me")
-                settingsViewModel.setTgSubscribeShown()
-                showTgDialog = false
-            },
+    if (showWelcomeDialog) {
+        WelcomeDialog(
             onDismiss = {
                 settingsViewModel.setTgSubscribeShown()
-                showTgDialog = false
+                showWelcomeDialog = false
             }
         )
     }
@@ -322,22 +315,19 @@ private data class NavItem(
 )
 
 @Composable
-private fun TelegramSubscribeDialog(onSubscribe: () -> Unit, onDismiss: () -> Unit) {
+private fun WelcomeDialog(onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.tg_subscribe_title)) },
-        text = { Text(stringResource(R.string.tg_subscribe_desc)) },
+        title = { Text(stringResource(R.string.welcome_title)) },
+        text = { Text(stringResource(R.string.welcome_desc)) },
         confirmButton = {
             TextButton(
                 shapes = ButtonDefaults.shapes(),
-                onClick = onSubscribe,
+                onClick = onDismiss,
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = MaterialTheme.colorScheme.primary
                 )
-            ) { Text(stringResource(R.string.tg_subscribe_btn)) }
-        },
-        dismissButton = {
-            TextButton(shapes = ButtonDefaults.shapes(), onClick = onDismiss) { Text(stringResource(R.string.tg_not_now)) }
+            ) { Text(stringResource(R.string.welcome_close)) }
         }
     )
 }

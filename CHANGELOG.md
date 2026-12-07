@@ -1,5 +1,22 @@
 # Changelog
 
+## [6.0.0](https://github.com/buldozerchik/taran-android/compare/v5.2.0...v6.0.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* add VK account login and WorkSpace connections
+
+### Features
+
+* add Custom conference connections ([6d7d1fe](https://github.com/buldozerchik/taran-android/commit/6d7d1feecb8d2afd071bef3c2da833a75ae94e0b))
+* add VK account login and WorkSpace connections ([5bbfc1c](https://github.com/buldozerchik/taran-android/commit/5bbfc1c13f368cabbab99fefaec18adeffde2d79))
+
+
+### Fixes
+
+* replace Telegram subscription prompt with welcome dialog ([2b3415f](https://github.com/buldozerchik/taran-android/commit/2b3415f222ef25cf45ea13e8af6a5236b675c523))
+
 ## [5.2.0](https://github.com/buldozerchik/taran-android/compare/v5.1.1...v5.2.0) (2026-11-14)
 
 

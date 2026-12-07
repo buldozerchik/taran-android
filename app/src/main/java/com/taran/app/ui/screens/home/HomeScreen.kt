@@ -5,6 +5,11 @@
 
 package com.taran.app.ui.screens.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.heightIn
 import android.content.Intent
 import android.net.VpnService
@@ -27,6 +32,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,14 +41,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.taran.app.data.config.Provider
 import com.taran.app.data.config.SplitTunnelMode
+import com.taran.app.domain.proxy.ProxyPhase
 import com.taran.app.ui.components.SettingsContentMaxWidth
-import com.taran.app.ui.util.HapticUtil
 import com.taran.app.ui.screens.splittunnel.SplitTunnelModal
+import com.taran.app.ui.screens.vkauth.VkAuthPromptBanner
+import com.taran.app.ui.theme.LocalReducedMotion
+import com.taran.app.ui.util.HapticUtil
 import com.taran.app.viewmodel.proxy.ProxyViewModel
+import com.taran.app.viewmodel.proxy.VkAuthViewModel
 import com.taran.app.viewmodel.server.ServerConfigViewModel
 import com.taran.app.viewmodel.settings.SettingsViewModel
 import kotlinx.coroutines.launch
@@ -54,11 +65,13 @@ fun HomeScreen(
     settingsViewModel: SettingsViewModel,
     serverConfigViewModel: ServerConfigViewModel,
     proxyViewModel: ProxyViewModel,
+    vkAuthViewModel: VkAuthViewModel,
     onOpenServerSettings: (String) -> Unit,
     onAddServer: () -> Unit
 ) {
     val context = LocalContext.current
     val status by proxyViewModel.status.collectAsStateWithLifecycle()
+    val vkAuth by vkAuthViewModel.state.collectAsStateWithLifecycle()
     val traffic by proxyViewModel.traffic.collectAsStateWithLifecycle()
     val ping by proxyViewModel.ping.collectAsStateWithLifecycle()
     val uptimeText = rememberProxyUptime(status.connectedSince)
@@ -66,6 +79,7 @@ fun HomeScreen(
     val updateState by settingsViewModel.updateState.collectAsStateWithLifecycle()
     val suppressUpdatePrompt by settingsViewModel.suppressUpdatePrompt.collectAsStateWithLifecycle()
     val privacyMode by settingsViewModel.privacyMode.collectAsStateWithLifecycle()
+    val season = rememberDecorSeason()
     val seasonalDecor by settingsViewModel.seasonalDecor.collectAsStateWithLifecycle()
     val serversSnapshot by serverConfigViewModel.serversSnapshot.collectAsStateWithLifecycle()
 
@@ -101,6 +115,12 @@ fun HomeScreen(
         proxyViewModel.start()
     }
 
+    LaunchedEffect(Unit) {
+        vkAuthViewModel.startAfterAuth.collect {
+            startProxyWithTunnel()
+        }
+    }
+
     val sheetColor = MaterialTheme.colorScheme.surfaceContainerLow
 
     // Без серверов: Scaffold с приглашением добавить. Не загружен: пустое тело.
@@ -133,6 +153,9 @@ fun HomeScreen(
                     privacyMode = privacyMode,
                     callLink = clientConfig.callLink,
                     providerLocked = status.busy,
+                    vkSessionActive = vkAuth.sessionActive,
+                    vkDisplayName = vkAuth.profile.displayName,
+                    vkAvatarPath = vkAuth.profile.avatarPath,
                     onApplyServer = { id ->
                         serverConfigViewModel.applyServer(id)
                         scope.launch { sheetScaffoldState.bottomSheetState.partialExpand() }
@@ -143,7 +166,12 @@ fun HomeScreen(
                         onOpenServerSettings(id)
                     },
                     onSaveCallLink = { serverConfigViewModel.setActiveCallLink(it) },
-                    onSetProvider = { serverConfigViewModel.setActiveProvider(it) }
+                    onSetProvider = { serverConfigViewModel.setActiveProvider(it) },
+                    onSetWorkspace = { serverConfigViewModel.setActiveWorkspace(it) },
+                    onOpenVkAccount = {
+                        scope.launch { sheetScaffoldState.bottomSheetState.partialExpand() }
+                        vkAuthViewModel.openAccountSheet()
+                    }
                 )
             },
             snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -164,11 +192,15 @@ fun HomeScreen(
                         // direct - всегда один поток, счётчик ничего не сообщает.
                         showStreams = clientConfig.provider != Provider.DIRECT,
                         decorEnabled = seasonalDecor,
+                        season = season,
                         onToggle = {
-                            // Любая непокоящаяся фаза (включая капчу и старт) - остановка.
+                            // Любая непокоящаяся фаза (включая ожидание входа и старт) - остановка.
                             if (status.busy) {
                                 HapticUtil.perform(context, HapticUtil.Pattern.TOGGLE_OFF)
                                 proxyViewModel.stop()
+                            } else if (clientConfig.requiresVkAccount && !vkAuth.sessionActive) {
+                                HapticUtil.perform(context, HapticUtil.Pattern.CLICK)
+                                vkAuthViewModel.openWebLogin(startProxyOnSuccess = true)
                             } else {
                                 HapticUtil.perform(context, HapticUtil.Pattern.TOGGLE_ON)
                                 startProxyWithTunnel()
@@ -176,14 +208,43 @@ fun HomeScreen(
                         }
                     )
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        val reducedMotion = LocalReducedMotion.current
+                        val showVkBanner = clientConfig.requiresVkAccount &&
+                            (!vkAuth.sessionActive || status.phase == ProxyPhase.AuthRequired)
+                        AnimatedVisibility(
+                            visible = showVkBanner,
+                            enter = if (reducedMotion) androidx.compose.animation.EnterTransition.None
+                            else fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                                expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                            exit = if (reducedMotion) androidx.compose.animation.ExitTransition.None
+                            else fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                                shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec())
+                        ) {
+                            VkAuthPromptBanner(
+                                expired = status.phase == ProxyPhase.AuthRequired,
+                                onSignIn = {
+                                    vkAuthViewModel.openWebLogin(startProxyOnSuccess = !status.busy)
+                                },
+                                modifier = Modifier.padding(top = Spacing.md)
+                            )
+                        }
+                        val pingOutsideMessage = stringResource(com.taran.app.R.string.ping_outside)
                         ConnectionStatsCard(
                             status = status,
                             traffic = traffic,
                             ping = ping,
                             onPingClick = proxyViewModel::refreshPing,
+                            onPingOutside = {
+                                scope.launch {
+                                    snackbarHostState.currentSnackbarData?.dismiss()
+                                    snackbarHostState.showSnackbar(
+                                        pingOutsideMessage
+                                    )
+                                }
+                            },
                             modifier = Modifier
-                                .heightIn(min = StatsCardMinHeight)
                                 .padding(top = Spacing.lg)
+                                .heightIn(min = StatsCardMinHeight)
                         )
                         if (clientConfig.wireGuardActive) {
                             SplitTunnelChip(

@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class SettingsBackupCaptchaTest {
+class SettingsBackupPreferencesTest {
     private fun fixture() = BackupData(
         servers = emptyList(),
         activeId = null,
@@ -21,21 +21,21 @@ class SettingsBackupCaptchaTest {
         hotspotProxy = false,
         suppressUpdatePrompt = false,
         suppressTgPrompt = false,
-        advancedCaptcha = true,
+        notificationSpeed = true,
     )
 
     @Test
-    fun preservesAdvancedCaptchaChoice() {
+    fun preservesNotificationSpeedChoice() {
         val restored = SettingsBackup.decode(SettingsBackup.encode(fixture()))
-        assertTrue(restored.advancedCaptcha)
+        assertTrue(restored.notificationSpeed)
     }
 
     @Test
-    fun oldBackupDefaultsToLegacyAutomaticCaptcha() {
+    fun oldBackupDefaultsToHiddenNotificationSpeed() {
         val old = JSONObject(SettingsBackup.encode(fixture())).apply {
-            remove("advancedCaptcha")
+            remove("notificationSpeed")
         }.toString()
-        assertFalse(SettingsBackup.decode(old).advancedCaptcha)
+        assertFalse(SettingsBackup.decode(old).notificationSpeed)
     }
 
     @Test

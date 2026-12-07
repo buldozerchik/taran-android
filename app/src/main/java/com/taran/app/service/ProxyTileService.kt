@@ -68,7 +68,7 @@ class ProxyTileService : TileService(), KoinComponent {
     }
 
     /** PendingIntent-перегрузка появилась только в API 34, ниже другого способа свернуть шторку нет. */
-    @SuppressLint("StartActivityAndCollapseDeprecated")
+    @SuppressLint("StartActivityAndCollapseDeprecated") // Вызывается только при SDK_INT < 34.
     @Suppress("DEPRECATION")
     private fun startActivityAndCollapseLegacy(intent: Intent) = startActivityAndCollapse(intent)
 

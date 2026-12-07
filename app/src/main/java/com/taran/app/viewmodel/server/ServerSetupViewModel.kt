@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.random.Random
 
 enum class SetupStep { Ssh, Config, Install }
 
@@ -142,7 +141,7 @@ class ServerSetupViewModel(
     private val appContext = context.applicationContext
 
     private val _uiState = MutableStateFlow(
-        SetupUiState(config = SetupConfigDraft(listenPort = randomListenPort()))
+        SetupUiState(config = SetupConfigDraft(listenPort = defaultListenPort()))
     )
     val uiState: StateFlow<SetupUiState> = _uiState.asStateFlow()
 
@@ -162,7 +161,7 @@ class ServerSetupViewModel(
         _uiState.update { it.copy(config = draft) }
 
     fun rollListenPort() =
-        _uiState.update { it.copy(config = it.config.copy(listenPort = randomListenPort())) }
+        _uiState.update { it.copy(config = it.config.copy(listenPort = defaultListenPort())) }
 
     fun backToSsh() = _uiState.update { it.copy(step = SetupStep.Ssh) }
 
@@ -320,7 +319,7 @@ class ServerSetupViewModel(
         )
     )
 
-    private fun randomListenPort(): String = Random.nextInt(56000, 57000).toString()
+    private fun defaultListenPort(): String = "53530"
 }
 
 // Ключ не шлём: на чистом хосте его сгенерирует сервер, на переустановке оставит свой -

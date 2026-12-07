@@ -26,6 +26,9 @@
 - **Импорт подключения** по ссылке или QR-коду
 - **Бэкапы**
 - **Раздельное туннелирование**
+- **Вход в VK** через WebView или импорт cookies, с проверкой и обновлением сессии
+- **VK WorkSpace**: гостевое подключение по ссылке без аккаунта VK
+- **Скорость в уведомлении** по желанию пользователя, сезонное оформление
 
 ## Требования
 
@@ -36,13 +39,15 @@
 
 ## Локальная сборка обновлённого ядра
 
-Изменения капчи требуют совместного обновления приложения и AAR: `EventSink.onCaptcha` принимает URL и признак ручного решения. Для проверки до публикации нового релиза ядра поместите свежие `taran.aar` и `install.sh` в `app/libs/` и собирайте с `-PtaranAar=local`:
+Авторизация VK и гостевой WorkSpace требуют нового AAR с методами VK-сессии и событиями авторизации. Для проверки до публикации нового релиза ядра поместите свежие `taran.aar` и `install.sh` из соседнего `taran-server` в `app/libs/` и собирайте с `-PtaranAar=local`:
 
 ```powershell
 .\gradlew.bat testDebugUnitTest assembleDebug lintDebug -PtaranAar=local --no-configuration-cache
 ```
 
-В `gradle.properties` подготовлен пин `taranAar=4.2.0`. Сначала нужно опубликовать этот релиз ядра; до этого используйте локальный режим. Прежний AAR `4.1.0` с этим исходным кодом приложения несовместим.
+В `gradle.properties` подготовлен пин `taranAar=5.0.0` — версия Taran, включающая изменения upstream 5.1.0. Сначала опубликуйте серверный релиз с `taran.aar`, `install.sh` и `checksums.txt`; до этого используйте локальный режим. AAR 4.x несовместим с новой авторизацией. Версию приложения обновит Release Please после слияния.
+
+Профили и явно заданные порты сохраняются. Для VK Calls после обновления войдите в VK на экране аккаунта; гостевые ссылки WorkSpace и режим Direct не требуют VK-сессии. Cookies не включаются в ссылки подключения и резервные копии. Порт нового сервера по умолчанию — `53530/UDP`.
 
 ## Благодарности
 
@@ -51,3 +56,4 @@
 - **[@alexmac6574](https://github.com/alexmac6574)** - форк ядра [vk-turn-proxy](https://github.com/alexmac6574/vk-turn-proxy)
 - **[@cacggghp](https://github.com/cacggghp)** - оригинальное [vk-turn-proxy](https://github.com/cacggghp/vk-turn-proxy)
 - **[@MYSOREZ](https://github.com/MYSOREZ)** - оригинальный Android-клиент [vk-turn-proxy-android](https://github.com/MYSOREZ/vk-turn-proxy-android)
+- **[@1984Enjoyer](https://github.com/1984Enjoyer)** - огромный вклад в проект

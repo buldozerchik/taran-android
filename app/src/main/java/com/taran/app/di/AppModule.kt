@@ -10,6 +10,8 @@ import com.taran.app.domain.proxy.ProxyLog
 import com.taran.app.domain.proxy.ProxyOrchestrator
 import com.taran.app.domain.proxy.ProxyServiceLauncher
 import com.taran.app.domain.proxy.ProxyStore
+import com.taran.app.domain.proxy.VkSessionVerifier
+import com.taran.app.domain.proxy.VkVerifier
 import com.taran.app.service.AndroidProxyServiceLauncher
 import com.taran.app.domain.ssh.SSHManager
 import com.taran.app.domain.server.ServerSetupRepository
@@ -17,6 +19,7 @@ import com.taran.app.domain.share.ShareRepository
 import com.taran.app.domain.ssh.SshRepository
 import com.taran.app.viewmodel.share.ImportViewModel
 import com.taran.app.viewmodel.proxy.ProxyViewModel
+import com.taran.app.viewmodel.proxy.VkAuthViewModel
 import com.taran.app.viewmodel.server.ServerSetupViewModel
 import com.taran.app.viewmodel.server.ServerViewModel
 import com.taran.app.viewmodel.settings.SettingsViewModel
@@ -26,6 +29,7 @@ import com.taran.app.viewmodel.share.ShareViewModel
 import com.taran.app.ui.util.AndroidHaptics
 import com.taran.app.viewmodel.Haptics
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import java.io.File
@@ -34,6 +38,7 @@ val appModule = module {
     single { AppPreferences(androidContext()) }
     single { ProxyStore() }
     single { PingMeter(androidContext()) }
+    single<VkVerifier> { VkSessionVerifier(androidContext()) }
     single { ProxyLog(File(androidContext().filesDir, "logs")) }
     single<ProxyServiceLauncher> { AndroidProxyServiceLauncher(androidContext(), get(), get()) }
     // Ядро одно на процесс: сессия переживает пересоздание сервиса.
@@ -54,6 +59,7 @@ val appModule = module {
     single<Haptics> { AndroidHaptics(androidContext()) }
 
     viewModelOf(::ProxyViewModel)
+    viewModel { VkAuthViewModel(get(), get(), get(), get(), get()) }
     viewModelOf(::ServerViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ServerConfigViewModel)

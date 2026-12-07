@@ -1,10 +1,18 @@
 package com.taran.app.service
 
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.taran.app.data.config.Socks5Config
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
+import com.taran.app.ui.screens.captcha.AutomaticCaptchaWebViewHostController
 import android.net.VpnService
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -17,7 +25,6 @@ import com.taran.app.R
 import com.taran.app.data.AppPreferences
 import com.taran.app.data.CoreCommand
 import com.taran.app.data.config.ClientConfig
-import com.taran.app.data.config.Socks5Config
 import com.taran.app.data.config.Provider
 import com.taran.app.data.config.coreDnsServers
 import com.taran.app.data.config.toCoreJson
@@ -29,12 +36,8 @@ import com.taran.app.domain.proxy.ProxyStore
 import com.taran.app.domain.proxy.SocketProtector
 import com.taran.app.domain.proxy.Socks5Server
 import com.taran.app.domain.proxy.TunHandle
-import com.taran.app.ui.screens.captcha.AutomaticCaptchaWebViewHostController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -330,7 +333,6 @@ class ProxyService : VpnService() {
         srv = opts,
         carrierDns = if (cfg.useCarrierDns) network.physicalDnsServers() else null,
         ownClientId = prefs.ownClientId(),
-        advancedCaptchaEnabled = prefs.advancedCaptchaFlow.first(),
     )
 
     private fun onNetworkHandover() {
@@ -348,14 +350,27 @@ class ProxyService : VpnService() {
         withCoreDns { session, dns -> engine.setDnsServers(session, dns) }
     }
 
-    // No polling while the screen is off.
+    // Не опрашиваем счётчики, пока экран выключен или показ скорости в шторке отключён.
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun observeTraffic() {
-        applicationContext.screenOnFlow()
-            .flatMapLatest { on ->
-                if (on) engine.traffic.stats(store.status) else emptyFlow()
+        combine(
+            applicationContext.screenOnFlow(),
+            prefs.notificationSpeedFlow,
+        ) { screenOn, showSpeed -> screenOn to showSpeed }
+            .distinctUntilChanged()
+            .flatMapLatest { (screenOn, showSpeed) ->
+                if (!showSpeed) {
+                    if (!stopping.get()) notifier.clearTraffic()
+                    emptyFlow()
+                } else if (screenOn) {
+                    engine.traffic.stats(store.status)
+                } else {
+                    emptyFlow()
+                }
             }
-            .collect { notifier.updateTraffic(it) }
+            .collect { stats ->
+                if (!stopping.get()) notifier.updateTraffic(stats)
+            }
     }
 
     private fun withCoreDns(apply: (session: Long, dns: String) -> Unit) {
@@ -367,21 +382,20 @@ class ProxyService : VpnService() {
         }
     }
 
-    /** Автоматический WebView очищаем на переходе, а не при каждом обновлении статуса. */
+    /** Нотификация ведётся тем же состоянием, что видит UI. */
     private var autoCaptchaActive = false
 
-    /** Нотификация ведётся тем же состоянием, что видит UI. */
     private suspend fun observeStatus() {
         store.status.collect { status ->
-            // Остановленная сессия не должна заново создавать WebView по запоздавшему статусу.
             if (stopping.get()) return@collect
-            if (status.captchaUrl.isNotBlank() && !status.captchaManual) {
+            if (status.busy && status.captchaUrl.isNotBlank()) {
                 AutomaticCaptchaWebViewHostController.show(this@ProxyService, status.captchaUrl, status.captchaId)
-                autoCaptchaActive = true
             } else if (autoCaptchaActive) {
-                autoCaptchaActive = false
                 AutomaticCaptchaWebViewHostController.clear()
             }
+            autoCaptchaActive = status.busy && status.captchaUrl.isNotBlank()
+            // После решения об остановке молчим: нотификация уже снята.
+            if (stopping.get()) return@collect
             notifier.update(status, tunnelMode, provider)
         }
     }
@@ -480,10 +494,10 @@ class ProxyService : VpnService() {
 
     @Synchronized
     private fun teardown(reason: String) {
-        val session = this.session
-        notifier.cancelCaptcha()
-        autoCaptchaActive = false
         AutomaticCaptchaWebViewHostController.clear()
+        store.setCaptcha("")
+        val session = this.session
+        notifier.cancelAuthAlert()
         // Причина обязательна: по логу после гибернации надо отличать команду пользователя
         // от ошибки ядра и от отзыва VPN системой.
         log.add("Сессия $session: остановка ($reason)")
@@ -539,7 +553,10 @@ class ProxyService : VpnService() {
         super.onDestroy()
         shutdown("сервис уничтожен")
         // Регистрация могла не состояться, если onCreate упал раньше.
-        runCatching { unregisterReceiver(screenOn) }
+        try {
+            unregisterReceiver(screenOn)
+        } catch (_: Exception) {
+        }
         scope.cancel()
     }
 

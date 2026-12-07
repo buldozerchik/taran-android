@@ -57,12 +57,13 @@ internal object ServerJson {
         put("client", JSONObject().apply {
             put("serverAddress", p.client.serverAddress)
             put("callLink", p.client.callLink)
+            put("relaySource", p.client.relaySource)
+            put("otherRelayCallLink", p.client.otherRelayCallLink)
             put("provider", p.client.provider)
             put("threads", p.client.threads)
             put("streamsPerCred", p.client.streamsPerCred)
             put("useUdp", p.client.useUdp)
             put("bond", p.client.bond)
-            put("manualCaptcha", p.client.manualCaptcha)
             put("localPort", p.client.localPort)
             put("debugMode", p.client.debugMode)
             put("useCarrierDns", p.client.useCarrierDns)
@@ -116,6 +117,8 @@ internal object ServerJson {
             client = ClientConfig(
                 serverAddress = cliO.optString("serverAddress"),
                 callLink = cliO.optString("callLink"),
+                relaySource = cliO.optString("relaySource").takeIf { it == "vk" || it == "workspace" }.orEmpty(),
+                otherRelayCallLink = cliO.optString("otherRelayCallLink"),
                 provider = cliO.optString("provider", Provider.RELAY).let {
                     if (it in Provider.VALUES) it else Provider.RELAY
                 },
@@ -123,7 +126,6 @@ internal object ServerJson {
                 streamsPerCred = cliO.optInt("streamsPerCred", ClientConfig.DEFAULT_STREAMS_PER_CRED),
                 useUdp = cliO.optBoolean("useUdp", false),
                 bond = cliO.optBoolean("bond", false),
-                manualCaptcha = cliO.optBoolean("manualCaptcha", false),
                 localPort = cliO.optString("localPort", ClientConfig.DEFAULT_LOCAL_PORT),
                 debugMode = cliO.optBoolean("debugMode", false),
                 useCarrierDns = cliO.optBoolean("useCarrierDns", true),

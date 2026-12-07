@@ -117,9 +117,8 @@ fun ClientSetupScreen(
 
     fun persistFields() {
         clientEdit { current ->
-            current.copy(
+            current.withCallLink(callLink).copy(
                 serverAddress = serverAddress.trim(),
-                callLink        = callLink.trim(),
                 threads       = threads.roundToInt(),
                 streamsPerCred = streamsPerCred.roundToInt(),
                 localPort     = localPort.trim(),
@@ -217,16 +216,11 @@ fun ClientSetupScreen(
                     onUseCarrierDns = { v -> clientEdit { it.copy(useCarrierDns = v) } }
                 )
 
-                // Транспорт до реле, captcha и свой TURN - всё про relay; direct их игнорирует.
+                // Транспорт до реле и свой TURN - всё про relay; direct их игнорирует.
                 if (saved.provider == Provider.RELAY) {
                     AdvancedSection(
                         useUdp = saved.useUdp,
                         onUseUdp = { v -> clientEdit { it.copy(useUdp = v) } },
-                        manualCaptcha = saved.manualCaptcha,
-                        onManualCaptcha = { v ->
-                            clientEdit { it.copy(manualCaptcha = v) }
-                            if (v) settingsViewModel.setAdvancedCaptcha(false)
-                        },
                         magicSwitch = saved.magicSwitch,
                         onMagicSwitch = { v -> clientEdit { it.copy(magicSwitch = v) } },
                         magicTurn = magicTurn,

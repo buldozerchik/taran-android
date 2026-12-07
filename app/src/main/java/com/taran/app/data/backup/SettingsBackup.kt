@@ -23,11 +23,11 @@ data class BackupData(
     val hotspotProxy: Boolean,
     val suppressUpdatePrompt: Boolean,
     val suppressTgPrompt: Boolean,
-    val advancedCaptcha: Boolean = false,
     val splitSharedMode: String? = null,
     val splitSharedApps: String = "",
     val themeMode: String = ThemeMode.SYSTEM,
-    val amoled: Boolean = false
+    val amoled: Boolean = false,
+    val notificationSpeed: Boolean = false
 )
 
 /** Сериализация [BackupData] в JSON (серверы - через тот же [ServerJson], что и в DataStore). */
@@ -48,13 +48,13 @@ object SettingsBackup {
         put("hotspotProxy", data.hotspotProxy)
         put("suppressUpdatePrompt", data.suppressUpdatePrompt)
         put("suppressTgPrompt", data.suppressTgPrompt)
-        put("advancedCaptcha", data.advancedCaptcha)
         put("themeMode", data.themeMode)
         put("amoled", data.amoled)
         data.splitSharedMode?.let {
             put("splitSharedMode", it)
             put("splitSharedApps", data.splitSharedApps)
         }
+        put("notificationSpeed", data.notificationSpeed)
     }.toString()
 
     fun decode(json: String): BackupData {
@@ -84,11 +84,11 @@ object SettingsBackup {
             hotspotProxy = o.optBoolean("hotspotProxy", false),
             suppressUpdatePrompt = o.optBoolean("suppressUpdatePrompt", false),
             suppressTgPrompt = o.optBoolean("suppressTgPrompt", false),
-            advancedCaptcha = o.optBoolean("advancedCaptcha", false),
             splitSharedMode = o.optString("splitSharedMode").takeIf { it.isNotBlank() },
             splitSharedApps = o.optString("splitSharedApps"),
             themeMode = ThemeMode.normalize(o.optString("themeMode")),
-            amoled = o.optBoolean("amoled", false)
+            amoled = o.optBoolean("amoled", false),
+            notificationSpeed = o.optBoolean("notificationSpeed", false)
         )
     }
 }

@@ -57,7 +57,7 @@ import com.taran.app.ui.theme.Spacing
 
 /**
  * Sheet импорта по taran://-ссылке. Живёт на уровне AppNavigation поверх
- * NavHost (как CaptchaWebViewDialog) - всплывает из любого места приложения.
+ * NavHost (как VkAuthWebViewDialog) - всплывает из любого места приложения.
  */
 @Composable
 fun ImportSheet(

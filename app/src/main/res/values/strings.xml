@@ -59,7 +59,7 @@
     <string name="share_revoke_desc">Пользователь \"%1$s\" будет удалён с сервера, его подключение перестанет работать. Действие необратимо.</string>
     <string name="share_revoke_confirm">Отозвать</string>
     <string name="share_include_call_link">Вложить ссылку на звонок</string>
-    <string name="share_include_call_link_desc">Получателю не нужен свой аккаунт</string>
+    <string name="share_include_call_link_desc">Передать ссылку вместе с настройками. Для VK Calls получателю нужен вход в VK; WorkSpace работает без аккаунта.</string>
     <string name="share_no_address">У сервера не указан адрес - добавьте его в настройках сервера</string>
     <string name="error_ssh_generic">Ошибка SSH</string>
     <string name="error_server_proto">Скрипт управления сервером не той версии - обновите приложение.</string>
@@ -122,10 +122,10 @@
     <string name="setup_wg_port_label">Порт WireGuard</string>
     <string name="setup_wg_conf_label">Клиентский конфиг (.conf)</string>
     <string name="setup_wg_conf_placeholder" translatable="false">[Interface]\n…</string>
-    <string name="setup_port_roll">Сгенерировать порт</string>
+    <string name="setup_port_roll">Порт по умолчанию</string>
     <string name="setup_backend_protocol_label">Протокол VPN</string>
     <string name="setup_backend_protocol_desc">UDP - WireGuard/AmneziaWG, TCP - Xray</string>
-    <string name="setup_listen_port_desc">Внешний UDP-порт сервера, случайный из диапазона 56000–56999</string>
+    <string name="setup_listen_port_desc">Внешний UDP-порт сервера, по умолчанию 53530</string>
     <string name="setup_obf_hint_rtpopus">Трафик маскируется под голосовой звонок. Ключ сгенерируется и подставится автоматически.</string>
     <string name="setup_obf_hint_none">Без маскировки трафика. Можно включить позже в настройках сервера.</string>
     <string name="setup_call_link_hint">Можно заполнить позже в настройках подключения</string>
@@ -174,7 +174,8 @@
     <string name="setup_task_state_active">Выполняется</string>
     <string name="setup_task_state_failed">Ошибка</string>
     <string name="setup_task_state_pending">В ожидании</string>
-    <string name="proxy_captcha_required">Проверка CAPTCHA</string>
+    <string name="proxy_auth_required">Требуется вход в VK</string>
+    <string name="proxy_auth_required_stop">Требуется вход в VK - нажмите для остановки</string>
     <string name="tcp" translatable="false">TCP</string>
     <string name="udp" translatable="false">UDP</string>
     <string name="ssh_connecting">SSH: сопряжение…</string>
@@ -196,11 +197,13 @@
     <!-- ClientSetupScreen -->
     <string name="connection_title">Подключение</string>
     <string name="server_address_label">Адрес turn-proxy сервера</string>
-    <string name="server_address_placeholder" translatable="false">1.2.3.4:56000</string>
+    <string name="server_address_placeholder" translatable="false">1.2.3.4:53530</string>
     <string name="server_address_support">IP и порт turn-proxy на вашем VPS</string>
     <string name="call_link_label">Ссылка на звонок</string>
     <string name="call_link_placeholder" translatable="false">https://site.ru/call/…</string>
-    <string name="call_link_support">Звонки -> Создать -> Скопировать ссылку (не нажимайте \"Завершить\")</string>
+    <string name="call_link_support">Вставьте ссылку на активный звонок VK или VK WorkSpace с гостевым доступом.</string>
+    <string name="workspace_call_link_label">Звонок VK WorkSpace</string>
+    <string name="workspace_source_label">Ссылка VK WorkSpace</string>
     <string name="paste">Вставить</string>
     <string name="local_listen_address">Локальный адрес прослушивания</string>
     <string name="local_listen_placeholder" translatable="false">127.0.0.1:9000</string>
@@ -233,8 +236,6 @@
     <string name="sync_off_banner">Синхронизация с сервером отключена. Проверяйте настройки вручную.</string>
     <string name="transport_protocol">Транспорт</string>
     <string name="transport_protocol_desc">UDP снижает задержки, TCP - стабильнее</string>
-    <string name="manual_captcha">Ручной ввод капчи</string>
-    <string name="manual_captcha_desc">Решать капчу вручную вместо автоматического распознавания</string>
     <string name="use_carrier_dns">DNS оператора связи</string>
     <string name="use_carrier_dns_desc">Использовать DNS текущей сети вместо системного резолвера</string>
     <string name="use_carrier_dns_overridden">Отключено: действует ручной DNS-список выше</string>
@@ -258,7 +259,7 @@
     <!-- ServerManagementScreen -->
     <string name="server_config">Конфигурация сервера</string>
     <string name="listen_port">Порт прослушивания</string>
-    <string name="listen_port_placeholder" translatable="false">56000</string>
+    <string name="listen_port_placeholder" translatable="false">53530</string>
     <string name="listen_port_desc">Порт, на котором сервер принимает подключения от клиентов</string>
     <string name="server_install">Установить</string>
     <string name="server_update">Обновить</string>
@@ -327,7 +328,7 @@
     <string name="privacy_mode_title">Приватный режим</string>
     <string name="privacy_mode_desc">Скрывает IP и порты</string>
     <string name="seasonal_decor_title">Сезонный декор</string>
-    <string name="seasonal_decor_desc">Листва и свечение вокруг кнопки подключения</string>
+    <string name="seasonal_decor_desc">Эффекты по времени года: зелёные и жёлтые листья, зимой — снежинки</string>
     <string name="language_title">Язык</string>
     <string name="language_system">Как в системе</string>
     <string name="language_ru" translatable="false">Русский</string>
@@ -337,8 +338,9 @@
     <string name="notif_proxy_title" translatable="false">taran</string>
     <string name="notif_proxy_connecting">Подключение…</string>
     <string name="notif_channel_proxy">Прокси</string>
-    <string name="notif_channel_captcha">Капча</string>
-    <string name="notif_captcha_title">Проверка CAPTCHA</string>
+    <string name="notif_channel_auth">Авторизация VK</string>
+    <string name="notif_auth_required_title">Требуется вход в VK</string>
+    <string name="notif_auth_required_desc">Откройте приложение и войдите в аккаунт VK, чтобы продолжить подключение</string>
     <string name="notif_proxy_connect_error">Ошибка подключения</string>
     <string name="notif_proxy_vpn_permission">Нужно разрешение VPN - откройте приложение</string>
     <string name="notif_proxy_vpn_denied">Разрешение VPN не выдано - прокси не запущен</string>
@@ -349,11 +351,45 @@
     <string name="proxy_error_tunnel_config">Не удалось разобрать конфиг WireGuard: %1$s</string>
     <string name="proxy_error_tunnel_iface">Не удалось поднять VPN-интерфейс: %1$s</string>
 
-    <!-- CaptchaWebViewDialog -->
-    <string name="captcha_title">Проверка на робота</string>
-    <string name="captcha_subtitle">Пройдите проверку для продолжения</string>
-    <string name="captcha_close">Закрыть</string>
-    <string name="captcha_browser_hint">Капча открыта во внешнем браузере. После прохождения вернитесь в приложение.</string>
+    <!-- VK Account & Auth -->
+    <string name="vk_account_title">Аккаунт VK</string>
+    <string name="vk_account_settings_desc">Войдите в аккаунт для подключения через Relay</string>
+    <string name="vk_account_explanation">Веб-сессия VK используется для получения реквизитов звонка (Relay). Данные хранятся локально на этом устройстве.</string>
+    <string name="vk_account_status_active">Сессия активна</string>
+    <string name="vk_account_status_inactive">Вход не выполнен</string>
+    <string name="vk_account_status_required">Требуется вход</string>
+    <string name="vk_account_sign_in">Войти через VK</string>
+    <string name="vk_account_sign_in_short">Войти</string>
+    <string name="vk_account_relogin">Сменить аккаунт</string>
+    <string name="vk_account_relogin_desc">Войти заново или обновить сессию VK</string>
+    <string name="vk_account_logout">Выйти из аккаунта</string>
+    <string name="vk_account_logout_desc">Удалить сохранённую веб-сессию VK</string>
+    <string name="vk_account_logout_confirm_title">Выйти из аккаунта VK?</string>
+    <string name="vk_account_logout_confirm_desc">Сохранённая сессия VK будет удалена с устройства. Для следующего запуска через Relay понадобится войти снова.</string>
+    <string name="vk_account_logout_confirm_busy_desc">Сохранённая сессия VK будет удалена. Текущее подключение запросит повторный вход при обновлении реквизитов.</string>
+    <string name="vk_account_logout_confirm_btn">Выйти</string>
+    <string name="vk_auth_title">Вход в VK</string>
+    <string name="vk_auth_subtitle">Войдите в свой аккаунт</string>
+    <string name="vk_auth_verifying">Проверка сессии…</string>
+    <string name="vk_auth_close">Закрыть</string>
+    <string name="vk_auth_reload">Обновить страницу</string>
+    <string name="vk_auth_done">Проверить</string>
+    <string name="vk_auth_expired_banner">Сессия VK истекла - войдите снова, чтобы продолжить подключение</string>
+    <string name="vk_auth_not_finished_error">Вход ещё не завершён - завершите авторизацию на странице VK</string>
+    <string name="vk_auth_network_error">Не удалось проверить сессию - проверьте подключение к сети</string>
+    <string name="vk_auth_page_load_error">Не удалось загрузить страницу входа VK</string>
+    <string name="vk_auth_manual_action">Ввести cookies вручную</string>
+    <string name="vk_auth_manual_desc">Вставить строку Cookie или vk_session.json</string>
+    <string name="vk_auth_manual_title">Cookies сессии VK</string>
+    <string name="vk_auth_manual_hint">Вставьте строку заголовка Cookie с vk.ru или содержимое файла vk_session.json.</string>
+    <string name="vk_auth_manual_label">Cookies или JSON</string>
+    <string name="vk_auth_manual_placeholder" translatable="false">remixsid=…</string>
+    <string name="vk_auth_manual_invalid">Неверный формат - вставьте пары name=value или валидный JSON</string>
+    <string name="vk_auth_manual_rejected">Сессия недействительна или истекла - проверьте cookies</string>
+    <string name="vk_banner_missing_title">Войдите в аккаунт VK</string>
+    <string name="vk_banner_missing_desc">Необходимо для работы через Relay</string>
+    <string name="vk_banner_expired_title">Требуется вход в VK</string>
+    <string name="vk_banner_expired_desc">Сессия истекла - войдите для продолжения</string>
 
     <!-- Telegram -->
     <string name="tg_channel">Telegram-канал</string>
@@ -376,6 +412,7 @@
     <string name="widget_label">taran - прокси</string>
     <string name="widget_status_on">Подключено</string>
     <string name="widget_status_connecting">Подключение…</string>
+    <string name="widget_status_auth">Вход в VK</string>
     <string name="widget_status_off">Отключено</string>
     <string name="widget_server_none">Нет активного сервера</string>
     <string name="widget_action_start">Запустить</string>
@@ -419,6 +456,34 @@
     <string name="hotspot_proxy_desc">Слушать на 0.0.0.0 для раздачи WireGuard-туннеля через точку доступа</string>
     <string name="restart_server_on_switch">Перезапуск сервера при смене профиля</string>
     <string name="restart_server_on_switch_desc">Перезапускать сервер под параметры нового профиля</string>
+    <string name="external_control_hint">Включите «Внешнее управление» в настройках, иначе ярлык не сработает</string>
+    <string name="hotspot_port">Порт</string>
+    <string name="hotspot_port_hint">1024-65535, применится при следующем запуске</string>
+    <string name="hotspot_user">Логин</string>
+    <string name="hotspot_pass">Пароль</string>
+    <string name="hotspot_auth_hint">Пустой логин - без авторизации</string>
+    <string name="hotspot_udp">UDP через SOCKS5</string>
+    <string name="hotspot_udp_desc">UDP ASSOCIATE для QUIC и UDP-DNS. Без логина и пароля UDP открыт всей локальной сети</string>
+    <string name="split_tunnel_shared">Общие для всех профилей</string>
+    <string name="split_tunnel_shared_desc">Один набор правил для всех профилей, где это включено</string>
+    <string name="split_tunnel_shared_users">Используют %1$d из %2$d профилей. Правки затронут их все</string>
+    <string name="traffic_speed">↓ %1$s/с   ↑ %2$s/с</string>
+    <string name="traffic_total">Принято %1$s · Отправлено %2$s</string>
+    <string name="traffic_rate">%1$s/с</string>
+    <string name="traffic_rx_cd">Приём: %1$s</string>
+    <string name="traffic_tx_cd">Отдача: %1$s</string>
+    <string name="ping_value">%1$d мс</string>
+    <string name="ping_none">— мс</string>
+    <string name="ping_cd">Пинг, нажмите чтобы обновить</string>
+    <string name="ping_outside">Пинг недоступен: приложение исключено из туннеля</string>
+    <string name="appearance_theme_title">Тема</string>
+    <string name="appearance_theme_system">Системная</string>
+    <string name="appearance_theme_light">Светлая</string>
+    <string name="appearance_theme_dark">Тёмная</string>
+    <string name="appearance_amoled_title">Чёрный фон (AMOLED)</string>
+    <string name="appearance_amoled_desc">Для OLED-экранов, в тёмной теме</string>
+    <string name="external_control">Внешнее управление</string>
+    <string name="external_control_desc">Разрешить Tasker, MacroDroid и другим приложениям запускать и останавливать прокси. Включайте, только если доверяете установленным приложениям</string>
     <string name="nerd_section_title">Отладочная информация</string>
     <string name="nerd_section_desc">Состояние ядра, журнал сервера и SSH-лог</string>
     <string name="nerd_core_state">Состояние ядра</string>
@@ -545,6 +610,8 @@
     <string name="battery_opt_off">Не разрешено - в спящем режиме туннель рвётся</string>
     <string name="auto_connect_title">Подключаться при запуске</string>
     <string name="auto_connect_desc">Восстанавливать сессию при открытии приложения, если её оборвала система</string>
+    <string name="notification_speed_title">Скорость в уведомлении</string>
+    <string name="notification_speed_desc">Показывать текущую скорость и трафик туннеля в шторке</string>
     <string name="app_section_prompts">Подсказки</string>
     <string name="suppress_update_prompt_title">Не предлагать обновления</string>
     <string name="suppress_update_prompt_desc">Не показывать диалог с предложением обновиться</string>
@@ -588,30 +655,4 @@
     <string name="advanced_captcha">Продвинутое решение CAPTCHA</string>
     <string name="advanced_captcha_desc">Новый способ решения капчи. В будущем он может стать основным и эта настройка будет удалена.</string>
     <string name="advanced_captcha_disabled_manual_desc">Недоступно при ручном вводе капчи. Сохранённый выбор применится после отключения ручного режима.</string>
-    <string name="split_tunnel_shared">Общие для всех профилей</string>
-    <string name="split_tunnel_shared_desc">Один набор правил для всех профилей, где это включено</string>
-    <string name="split_tunnel_shared_users">Используют %1$d из %2$d профилей. Правки затронут их все</string>
-    <string name="hotspot_port">Порт</string>
-    <string name="hotspot_port_hint">1024-65535, применится при следующем запуске</string>
-    <string name="hotspot_user">Логин</string>
-    <string name="hotspot_pass">Пароль</string>
-    <string name="hotspot_auth_hint">Пустой логин - без авторизации</string>
-    <string name="hotspot_udp">UDP через SOCKS5</string>
-    <string name="hotspot_udp_desc">UDP ASSOCIATE для QUIC и UDP-DNS. Без логина и пароля UDP открыт всей локальной сети</string>
-    <string name="traffic_speed">↓ %1$s/с   ↑ %2$s/с</string>
-    <string name="traffic_total">Принято %1$s · Отправлено %2$s</string>
-    <string name="traffic_rate">%1$s/с</string>
-    <string name="ping_value">%1$d мс</string>
-    <string name="ping_none">— мс</string>
-    <string name="ping_cd">Пинг, нажмите чтобы обновить</string>
-    <string name="ping_outside">Пинг недоступен: приложение исключено из туннеля</string>
-    <string name="appearance_theme_title">Тема</string>
-    <string name="appearance_theme_system">Системная</string>
-    <string name="appearance_theme_light">Светлая</string>
-    <string name="appearance_theme_dark">Тёмная</string>
-    <string name="appearance_amoled_title">Чёрный фон (AMOLED)</string>
-    <string name="appearance_amoled_desc">Для OLED-экранов, в тёмной теме</string>
-    <string name="external_control_hint">Включите «Внешнее управление» в настройках, иначе ярлык не сработает</string>
-    <string name="external_control">Внешнее управление</string>
-    <string name="external_control_desc">Разрешить Tasker, MacroDroid и другим приложениям запускать и останавливать прокси. Включайте, только если доверяете установленным приложениям</string>
 </resources>

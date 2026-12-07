@@ -16,28 +16,6 @@ import org.junit.Test
 class CoreConfigJsonTest {
 
     @Test
-    fun captchaDefaultsKeepAutomaticSolverAndDisableAdvancedMode() {
-        val relay = parse(base)["vk"]!!.jsonObject
-        assertEquals("true", relay["autoCaptcha"]!!.jsonPrimitive.content)
-        assertEquals("false", relay["advancedCaptcha"]!!.jsonPrimitive.content)
-        assertEquals("false", relay["manualCaptcha"]!!.jsonPrimitive.content)
-    }
-
-    @Test
-    fun advancedCaptchaIsEnabledOnlyOutsideManualMode() {
-        fun relay(manual: Boolean) = Json.parseToJsonElement(
-            base.copy(manualCaptcha = manual).toCoreJson(
-                ServerOpts(), advancedCaptchaEnabled = true
-            )
-        ).jsonObject["vk"]!!.jsonObject
-
-        assertEquals("true", relay(false)["advancedCaptcha"]!!.jsonPrimitive.content)
-        val manual = relay(true)
-        assertEquals("true", manual["manualCaptcha"]!!.jsonPrimitive.content)
-        assertEquals("false", manual["advancedCaptcha"]!!.jsonPrimitive.content)
-    }
-
-    @Test
     fun bondIsSentOnlyWhenEnabledForTcpProxy() {
         val client = ClientConfig(bond = true)
         val tcp = ServerOpts(proxyMode = ProxyMode.TCP)
@@ -62,6 +40,26 @@ class CoreConfigJsonTest {
         Json.parseToJsonElement(cfg.toCoreJson(srv, carrierDns)).jsonObject
 
     @Test
+    fun relaySelectionRestoresEachLinkAndRoutesToItsProvider() {
+        val vk = base.copy(callLink = "https://vk.com/call/VkInvite")
+        val workspace = vk.selectWorkspace(true)
+        assertEquals("", workspace.callLink)
+        assertFalse(workspace.requiresVkAccount)
+        assertEquals("workspace", parse(workspace)["provider"]!!.jsonPrimitive.content)
+
+        val configured = workspace.withCallLink("https://calls.myteam.mail.ru/join/WorkspaceInvite")
+        val restoredVk = configured.selectWorkspace(false)
+        assertTrue(restoredVk.requiresVkAccount)
+        assertEquals(vk.callLink, restoredVk.callLink)
+        assertEquals(Provider.RELAY, parse(restoredVk)["provider"]!!.jsonPrimitive.content)
+        assertEquals(configured.callLink, restoredVk.selectWorkspace(true).callLink)
+
+        // Editing a link through the existing settings screen also updates the selection.
+        assertTrue(configured.withCallLink(vk.callLink).requiresVkAccount)
+        assertEquals(configured.callLink, restoredVk.withCallLink(configured.callLink).callLink)
+    }
+
+    @Test
     fun mapsFlatFields() {
         val o = parse(base)
         assertEquals("1.2.3.4:56000", o["peer"]!!.jsonPrimitive.content)
@@ -69,6 +67,17 @@ class CoreConfigJsonTest {
         // Маршрутами рулит VpnService, подписок в приложении нет.
         assertEquals(false, o["routes"]!!.jsonPrimitive.content.toBoolean())
         assertEquals("", o["subUrl"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun workspaceInviteSelectsGuestProvider() {
+        val workspace = base.copy(callLink = "https://calls.myteam.mail.ru/join/Test_Code-1")
+        assertFalse(workspace.requiresVkAccount)
+        assertEquals("workspace", parse(workspace)["provider"]!!.jsonPrimitive.content)
+        val lookalike = workspace.copy(callLink = "https://calls.myteam.mail.ru.example/join/Test_Code-1")
+        assertTrue(lookalike.requiresVkAccount)
+        assertEquals(Provider.RELAY, parse(lookalike)["provider"]!!.jsonPrimitive.content)
+        assertEquals(Provider.DIRECT, parse(workspace.copy(provider = Provider.DIRECT))["provider"]!!.jsonPrimitive.content)
     }
 
     @Test
@@ -227,6 +236,13 @@ class CoreConfigJsonTest {
 
         val on = parse(base.copy(magicSwitch = true, magicTurn = "turn.example:3478"))["turn"]!!.jsonObject
         assertEquals("turn.example:3478", on["host"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun vkBlockMatchesCoreSchemaWithoutCaptchaFields() {
+        val vk = parse(base)["vk"]!!.jsonObject
+        assertEquals(setOf("links", "streamsPerCred", "platform"), vk.keys)
+        assertEquals(CoreConfigJson.PLATFORM_MOBILE, vk["platform"]!!.jsonPrimitive.content)
     }
 
     @Test

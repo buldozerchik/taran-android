@@ -67,6 +67,7 @@ fun HomeScreen(
     proxyViewModel: ProxyViewModel,
     vkAuthViewModel: VkAuthViewModel,
     onOpenServerSettings: (String) -> Unit,
+    onCascade: (String) -> Unit,
     onAddServer: () -> Unit
 ) {
     val context = LocalContext.current
@@ -168,6 +169,10 @@ fun HomeScreen(
                         onOpenServerSettings(id)
                     },
                     onSaveCallLink = { serverConfigViewModel.setActiveCallLink(it) },
+                    onCascade = { id ->
+                        scope.launch { sheetScaffoldState.bottomSheetState.partialExpand() }
+                        onCascade(id)
+                    },
                     onSetProvider = { serverConfigViewModel.setActiveProvider(it) },
                     onSetWorkspace = { serverConfigViewModel.setActiveWorkspace(it) },
                     onOpenVkAccount = {

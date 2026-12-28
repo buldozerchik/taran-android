@@ -76,6 +76,8 @@ import com.taran.app.ui.theme.extendedColorScheme
 import com.taran.app.ui.util.pasteFromClipboard
 import com.taran.app.ui.util.redact
 import com.taran.app.ui.theme.Spacing
+import com.taran.app.ui.screens.cascade.CascadeEntry
+import com.taran.app.ui.components.SettingsCard
 
 @Composable
 internal fun ServersSheetContent(
@@ -89,6 +91,7 @@ internal fun ServersSheetContent(
     vkAvatarPath: String = "",
     onApplyServer: (String) -> Unit = {},
     onOpenServerSettings: (String) -> Unit = {},
+    onCascade: (String) -> Unit = {},
     onSaveCallLink: (String) -> Unit = {},
     onSetProvider: (String) -> Unit = {},
     onSetWorkspace: (Boolean) -> Unit = {},
@@ -141,30 +144,6 @@ internal fun ServersSheetContent(
             )
         }
 
-        Spacer(Modifier.height(Spacing.lg))
-
-        ProviderPicker(
-            current = active?.client?.provider ?: Provider.RELAY,
-            editable = providerEditable,
-            showLockHint = active != null && providerLocked,
-            usesWorkspace = active?.client?.usesWorkspace == true,
-            vkSessionActive = vkSessionActive,
-            vkDisplayName = vkDisplayName,
-            vkAvatarPath = vkAvatarPath,
-            onProvider = onSetProvider,
-            onWorkspace = onSetWorkspace,
-            onEditCallLink = { showCallLinkDialog = true },
-            onOpenVkAccount = onOpenVkAccount,
-            modifier = Modifier.padding(horizontal = Spacing.lg)
-        )
-
-        Spacer(Modifier.height(Spacing.xl))
-
-        Text(
-            stringResource(R.string.servers_sheet_title),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(start = Spacing.xxl, end = Spacing.lg, bottom = Spacing.sm)
-        )
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
@@ -172,6 +151,40 @@ internal fun ServersSheetContent(
             contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.xs),
             verticalArrangement = Arrangement.spacedBy(Spacing.xxs)
         ) {
+            item {
+                Column {
+                    Spacer(Modifier.height(Spacing.lg))
+
+                    ProviderPicker(
+                        current = active?.client?.provider ?: Provider.RELAY,
+                        editable = providerEditable,
+                        showLockHint = active != null && providerLocked,
+                        usesWorkspace = active?.client?.usesWorkspace == true,
+                        vkSessionActive = vkSessionActive,
+                        vkDisplayName = vkDisplayName,
+                        vkAvatarPath = vkAvatarPath,
+                        onProvider = onSetProvider,
+                        onWorkspace = onSetWorkspace,
+                        onEditCallLink = { showCallLinkDialog = true },
+                        onOpenVkAccount = onOpenVkAccount,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (active != null) {
+                        Spacer(Modifier.height(Spacing.sm))
+                        SettingsCard {
+                            CascadeEntry(active.client) { onCascade(active.id) }
+                        }
+                    }
+                    Spacer(Modifier.height(Spacing.xl))
+
+                    Text(
+                        stringResource(R.string.servers_sheet_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(start = Spacing.sm, end = Spacing.sm, bottom = Spacing.sm)
+                    )
+                }
+            }
             itemsIndexed(snapshot.list, key = { _, p -> p.id }) { index, p ->
                 val isActive = snapshot.activeId == p.id
                 val sub = listOfNotNull(

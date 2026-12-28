@@ -51,6 +51,7 @@ fun SettingsScreen(
     vkAvatarPath: String = "",
     onOpenVkAccount: () -> Unit,
     onOpenServers: () -> Unit,
+    onCascades: () -> Unit,
     onOpenApp: () -> Unit,
     onOpenAdvanced: () -> Unit,
     onOpenAbout: () -> Unit
@@ -102,7 +103,7 @@ fun SettingsScreen(
                 }
 
                 SettingsGroup {
-                    SettingsGroupItem(0, 4) {
+                    SettingsGroupItem(0, 5) {
                         SettingsEntryRow(
                             iconRes = R.drawable.database_24px,
                             title = stringResource(R.string.settings_servers),
@@ -110,7 +111,15 @@ fun SettingsScreen(
                             onClick = onOpenServers
                         )
                     }
-                    SettingsGroupItem(1, 4) {
+                    SettingsGroupItem(1, 5) {
+                        SettingsEntryRow(
+                            iconRes = R.drawable.cascade_24px,
+                            title = stringResource(R.string.cascade_servers),
+                            subtitle = stringResource(R.string.cascade_servers_hint),
+                            onClick = onCascades
+                        )
+                    }
+                    SettingsGroupItem(2, 5) {
                         SettingsEntryRow(
                             iconRes = R.drawable.mobile_24px,
                             title = stringResource(R.string.settings_app),
@@ -118,7 +127,7 @@ fun SettingsScreen(
                             onClick = onOpenApp
                         )
                     }
-                    SettingsGroupItem(2, 4) {
+                    SettingsGroupItem(3, 5) {
                         SettingsEntryRow(
                             iconRes = R.drawable.tune_24px,
                             title = stringResource(R.string.settings_advanced),
@@ -126,7 +135,7 @@ fun SettingsScreen(
                             onClick = onOpenAdvanced
                         )
                     }
-                    SettingsGroupItem(3, 4) {
+                    SettingsGroupItem(4, 5) {
                         SettingsEntryRow(
                             iconRes = R.drawable.info_24px,
                             title = stringResource(R.string.settings_about),

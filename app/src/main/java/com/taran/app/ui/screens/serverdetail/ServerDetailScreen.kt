@@ -62,6 +62,7 @@ import com.taran.app.viewmodel.server.ServerViewModel
 import com.taran.app.viewmodel.server.serverSettingsAvailable
 import com.taran.app.viewmodel.server.ServerConfigViewModel
 import com.taran.app.viewmodel.settings.SettingsViewModel
+import com.taran.app.ui.screens.cascade.CascadeEntry
 
 @Composable
 fun ServerDetailScreen(
@@ -71,6 +72,7 @@ fun ServerDetailScreen(
     serverViewModel: ServerViewModel,
     onBack: () -> Unit,
     onOpenConnection: (String) -> Unit,
+    onCascade: () -> Unit,
     onOpenConnectionMode: (String) -> Unit,
     onOpenServerSettings: (String) -> Unit,
     onOpenNerdInfo: (String) -> Unit,
@@ -221,7 +223,7 @@ fun ServerDetailScreen(
                 // поэтому serverSettingsAvailable даёт true только при sync OFF (клиент-локальные настройки),
                 // а при sync ON остаётся скрытым (пушить на сервер нечем без живого SSH активного сервера).
                 val showServerSettings = serverSettingsAvailable(connected || connecting, syncOn)
-                val entryCount = if (showServerSettings) 3 else 2
+                val entryCount = if (showServerSettings) 4 else 3
                 SettingsGroup {
                     SettingsGroupItem(0, entryCount) {
                         SettingsEntryRow(
@@ -239,8 +241,11 @@ fun ServerDetailScreen(
                             onClick = { onOpenConnectionMode(serverId) }
                         )
                     }
+                    SettingsGroupItem(2, entryCount) {
+                        CascadeEntry(server?.client, onCascade)
+                    }
                     if (showServerSettings) {
-                        SettingsGroupItem(2, entryCount) {
+                        SettingsGroupItem(3, entryCount) {
                             SettingsEntryRow(
                                 iconRes = R.drawable.database_24px,
                                 title = stringResource(R.string.provider_server_settings),

@@ -9,6 +9,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object SettingsGraph
 
 @Serializable data object Home
+@Serializable data class HomeCascade(val serverId: String)
 
 @Serializable data object Logs
 
@@ -23,6 +24,7 @@ import kotlinx.serialization.Serializable
 @Serializable data object About
 @Serializable data object Advanced
 @Serializable data object ServersList
+@Serializable data class Cascades(val serverId: String? = null)
 @Serializable data object SshSetup
 @Serializable data class ServerDetail(val serverId: String)
 @Serializable data class ConnectionMode(val serverId: String)

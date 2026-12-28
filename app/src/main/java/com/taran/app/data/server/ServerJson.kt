@@ -56,6 +56,7 @@ internal object ServerJson {
         })
         put("client", JSONObject().apply {
             put("serverAddress", p.client.serverAddress)
+            if (p.client.cascadeId.isNotEmpty()) put("cascadeId", p.client.cascadeId)
             put("callLink", p.client.callLink)
             put("customCallLink", p.client.customCallLink)
             put("relaySource", p.client.relaySource)
@@ -117,6 +118,7 @@ internal object ServerJson {
             ),
             client = ClientConfig(
                 serverAddress = cliO.optString("serverAddress"),
+                cascadeId = cliO.optString("cascadeId"),
                 callLink = cliO.optString("callLink"),
                 customCallLink = cliO.optString("customCallLink"),
                 relaySource = cliO.optString("relaySource").takeIf { it == "vk" || it == "workspace" }.orEmpty(),

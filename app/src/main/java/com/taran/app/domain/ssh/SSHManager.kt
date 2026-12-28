@@ -27,6 +27,21 @@ class SSHManager {
     @Volatile var lastSeenFingerprint: String? = null
         private set
 
+    /** Inspect a new host before giving JSch any credentials. Strict checking stops at the host key. */
+    suspend fun inspectHostKey(ip: String, port: Int, user: String): String? = withContext(Dispatchers.IO) {
+        val repository = TofuHostKeyRepository(knownFingerprint = null, inspectOnly = true)
+        val session = JSch().getSession(user, ip, port)
+        configureTofuHostKeyChecking(session, repository)
+        try {
+            session.connect(CONNECT_TIMEOUT_MS)
+            null
+        } catch (_: com.jcraft.jsch.JSchException) {
+            repository.capturedFingerprint
+        } finally {
+            session.disconnect()
+        }
+    }
+
     suspend fun executeSilentCommand(
         ip: String, port: Int, user: String, pass: String, command: String,
         knownFingerprint: String? = null,
@@ -167,7 +182,8 @@ internal fun verifyConnectedFingerprint(
 }
 
 internal class TofuHostKeyRepository(
-    private val knownFingerprint: String?
+    private val knownFingerprint: String?,
+    private val inspectOnly: Boolean = false
 ) : HostKeyRepository {
 
     var capturedFingerprint: String? = null
@@ -176,6 +192,7 @@ internal class TofuHostKeyRepository(
     override fun check(host: String, key: ByteArray): Int {
         capturedFingerprint = sha256Fingerprint(key)
         return when {
+            inspectOnly                             -> HostKeyRepository.NOT_INCLUDED
             knownFingerprint == null                -> HostKeyRepository.OK
             knownFingerprint == capturedFingerprint -> HostKeyRepository.OK
             else                                    -> HostKeyRepository.CHANGED

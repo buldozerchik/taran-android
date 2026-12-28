@@ -56,7 +56,7 @@ data class ShareUiState(
     val useWg: Boolean get() = shareInfo?.wgBackend == true
 
     val missingAddress: Boolean
-        get() = selectedServer?.client?.serverAddress?.isBlank() == true
+        get() = selectedServer?.client?.effectivePeer?.isBlank() == true
 
     val manualClientIdValid: Boolean get() = !localOnly || ClientId.isValid(manualClientId.trim())
 
@@ -102,7 +102,10 @@ class ShareViewModel(
                         ?: snap.activeId?.takeIf { id -> servers.any { it.id == id } }
                         ?: servers.firstOrNull()?.id
                     val base = if (selected != st.selectedServerId) st.resetForServer(selected) else st
-                    base.copy(servers = servers)
+                    val updated = base.copy(servers = servers)
+                    if (updated.selectedServer?.client?.effectivePeer != st.selectedServer?.client?.effectivePeer) {
+                        updated.copy(result = null)
+                    } else updated
                 }
                 // SSH-загрузка после enter-перехода не сбивает анимацию экрана.
             }
@@ -252,7 +255,8 @@ class ShareViewModel(
                         serverId = server.id,
                         userName = userName,
                         link = ShareLinkBuilder.build(
-                            server, info, userName, access.wgConf,
+                            _uiState.value.servers.firstOrNull { it.id == server.id } ?: server,
+                            info, userName, access.wgConf,
                             access.client.clientId, st.sharedCallLink
                         ),
                         wgConf = access.wgConf,
@@ -276,7 +280,8 @@ class ShareViewModel(
             cur.copy(
                 creating = false,
                 userName = "",
-                result = ShareResult(userName, link, AccessProtocol.of(wgConf)),
+                result = if (cur.selectedServerId == serverId && !cur.missingAddress)
+                    ShareResult(userName, link, AccessProtocol.of(wgConf)) else null,
                 clients = if (appendable) cur.clients + newClient else cur.clients
             )
         }
@@ -315,7 +320,7 @@ class ShareViewModel(
         val st = _uiState.value
         val server = st.selectedServer ?: return
         val info = st.shareInfo ?: return
-        if (st.reshareName != null) return
+        if (st.reshareName != null || st.missingAddress) return
         _uiState.update { it.copy(reshareName = client.name, clientsError = null) }
         viewModelScope.launch {
             val result = repo.conf(server.ssh, client.name)
@@ -326,10 +331,10 @@ class ShareViewModel(
                     _uiState.update {
                         it.copy(
                             reshareName = null,
-                            result = ShareResult(
+                            result = if (it.missingAddress) null else ShareResult(
                                 userName = client.name,
                                 link = ShareLinkBuilder.build(
-                                    server, info, client.name, access.wgConf,
+                                    it.selectedServer ?: server, info, client.name, access.wgConf,
                                     access.client.clientId, it.sharedCallLink
                                 ),
                                 protocol = AccessProtocol.of(access.wgConf)

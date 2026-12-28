@@ -22,7 +22,8 @@ data class ServersSnapshot(
     val list: List<Server> = emptyList(),
     val activeId: String? = null,
     /** false = initial-значение stateIn до первой эмиссии DataStore. */
-    val loaded: Boolean = false
+    val loaded: Boolean = false,
+    val cascades: List<Cascade> = emptyList()
 ) {
     val active: Server? get() = list.firstOrNull { it.id == activeId }
 }

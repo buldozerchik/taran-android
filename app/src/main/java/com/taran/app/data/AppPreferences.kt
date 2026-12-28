@@ -14,6 +14,8 @@ import com.taran.app.data.config.ThemeMode
 import com.taran.app.data.config.ClientId
 import com.taran.app.data.config.SshConfig
 import com.taran.app.data.server.Server
+import com.taran.app.data.server.Cascade
+import com.taran.app.data.server.CascadeStore
 import com.taran.app.data.server.ServerJson
 import com.taran.app.data.server.ServerOpts
 import com.taran.app.data.server.ServersSnapshot
@@ -66,6 +68,7 @@ class AppPreferences(context: Context) {
         val SPLIT_SHARED_MODE = stringPreferencesKey("split_shared_mode")
         val SPLIT_SHARED_APPS = stringPreferencesKey("split_shared_apps")
         val SERVERS_JSON = stringPreferencesKey("servers_json")
+        val CASCADES_JSON = stringPreferencesKey("cascades_json")
         val ACTIVE_SERVER_ID = stringPreferencesKey("active_server_id")
         val OWN_CLIENT_ID = stringPreferencesKey("own_client_id")
         val PROXY_DESIRED = booleanPreferencesKey("proxy_desired")
@@ -134,11 +137,13 @@ class AppPreferences(context: Context) {
             .map(transform)
 
     val serversSnapshot: Flow<ServersSnapshot> =
-        prefFlow { prefs -> prefs[SERVERS_JSON] to prefs[ACTIVE_SERVER_ID] }
+        prefFlow { prefs -> Triple(prefs[SERVERS_JSON], prefs[ACTIVE_SERVER_ID], prefs[CASCADES_JSON]) }
             .distinctUntilChanged()
-            .map { (json, activeId) ->
+            .map { (json, activeId, rawRoutes) ->
+                val routes = CascadeStore.decode(rawRoutes).orEmpty()
                 ServersSnapshot(
-                    list = ServerJson.decodeList(json),
+                    list = ServerJson.decodeList(json).map { it.copy(client = it.client.resolveCascade(routes)) },
+                    cascades = routes,
                     activeId = activeId?.takeIf { it.isNotBlank() },
                     loaded = true
                 )
@@ -297,6 +302,20 @@ class AppPreferences(context: Context) {
 
     private fun Preferences.serversForWrite(): List<Server>? =
         ServerJson.decodeListOrNull(this[SERVERS_JSON])
+
+    suspend fun saveCascade(route: Cascade) {
+        context.dataStore.edit { it.saveRoute(route) }
+    }
+
+    suspend fun retireCascade(id: String, forget: Boolean) {
+        context.dataStore.edit { it.retireRoute(id, forget) }
+    }
+
+    suspend fun selectCascade(serverId: String, id: String): Boolean {
+        var restart = false
+        context.dataStore.edit { restart = it.selectRoute(serverId, id) }
+        return restart
+    }
 
     suspend fun updateServer(id: String, transform: (Server) -> Server): Boolean {
         var changed = false
@@ -507,6 +526,7 @@ class AppPreferences(context: Context) {
         val snap = serversSnapshot.first()
         return BackupData(
             servers = snap.list,
+            cascades = snap.cascades,
             activeId = snap.activeId,
             ownClientId = ownClientId(),
             dynamicTheme = dynamicThemeFlow.first(),
@@ -539,6 +559,7 @@ class AppPreferences(context: Context) {
         context.dataStore.edit { prefs ->
             prefs.clearProfile()
             prefs[SERVERS_JSON] = ServerJson.encodeList(data.servers)
+            prefs[CASCADES_JSON] = CascadeStore.encode(data.cascades)
             val active = data.activeId?.takeIf { id -> data.servers.any { it.id == id } }
                 ?: data.servers.firstOrNull()?.id
             active?.let { prefs[ACTIVE_SERVER_ID] = it }

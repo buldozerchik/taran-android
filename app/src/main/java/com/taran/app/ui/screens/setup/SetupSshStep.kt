@@ -29,7 +29,9 @@ fun SetupSshStep(
     checking: Boolean,
     error: String?,
     showErrors: Boolean,
-    onDraftChange: (SetupSshDraft) -> Unit
+    onDraftChange: (SetupSshDraft) -> Unit,
+    fixedHost: Boolean = false,
+    hideHost: Boolean = false
 ) {
     if (checking) {
         Surface(
@@ -74,7 +76,8 @@ fun SetupSshStep(
         showErrors = showErrors,
         sudoPassword = draft.sudoPassword,
         onSudoPasswordChange = { onDraftChange(draft.copy(sudoPassword = it)) },
-        showSudoPassword = true
+        showSudoPassword = true,
+        fixedHost = fixedHost, hideHost = hideHost
     )
 
     if (error != null) InlineErrorCard(error)

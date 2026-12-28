@@ -4,6 +4,8 @@ import com.taran.app.data.config.ClientId
 import com.taran.app.data.config.ThemeMode
 import com.taran.app.data.server.Server
 import com.taran.app.data.server.ServerJson
+import com.taran.app.data.server.Cascade
+import com.taran.app.data.server.CascadeStore
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -27,7 +29,8 @@ data class BackupData(
     val splitSharedApps: String = "",
     val themeMode: String = ThemeMode.SYSTEM,
     val amoled: Boolean = false,
-    val notificationSpeed: Boolean = false
+    val notificationSpeed: Boolean = false,
+    val cascades: List<Cascade> = emptyList()
 )
 
 /** Сериализация [BackupData] в JSON (серверы - через тот же [ServerJson], что и в DataStore). */
@@ -37,6 +40,7 @@ object SettingsBackup {
     fun encode(data: BackupData): String = JSONObject().apply {
         put("v", FORMAT_VERSION)
         put("servers", JSONArray(ServerJson.encodeList(data.servers)))
+        put("cascades", JSONArray(CascadeStore.encode(data.cascades)))
         data.activeId?.let { put("activeId", it) }
         put("ownClientId", data.ownClientId)
         put("dynamicTheme", data.dynamicTheme)
@@ -71,8 +75,14 @@ object SettingsBackup {
         // значит подменить личность на чужую и получить обрыв на allowlist.
         val cid = o.optString("ownClientId")
         if (!ClientId.isValid(cid)) throw BackupCrypto.FormatException("bad client id")
+        val routes = CascadeStore.decode(if (o.has("cascades")) o.optString("cascades") else null)
+            ?: throw BackupCrypto.FormatException("bad cascades")
+        if (servers.any { s -> s.client.cascadeId.isNotEmpty() && routes.none { it.id == s.client.cascadeId } }) {
+            throw BackupCrypto.FormatException("missing cascade")
+        }
         return BackupData(
-            servers = servers,
+            servers = servers.map { it.copy(client = it.client.resolveCascade(routes)) },
+            cascades = routes,
             activeId = o.optString("activeId").takeIf { it.isNotBlank() },
             ownClientId = cid,
             dynamicTheme = o.optBoolean("dynamicTheme", true),

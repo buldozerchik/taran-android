@@ -9,11 +9,14 @@ import com.taran.app.data.AppPreferences.Companion.SPLIT_SHARED_MODE
 import com.taran.app.data.config.ClientConfig
 import com.taran.app.data.server.Server
 import com.taran.app.data.server.ServerJson
+import com.taran.app.data.server.CascadeStore
 
 /** Read effective rules from the same snapshot as the active profile. */
 internal fun Preferences.activeSplitClient(): ClientConfig {
     val own = ServerJson.decodeList(this[SERVERS_JSON])
-        .firstOrNull { it.id == this[ACTIVE_SERVER_ID] }?.client ?: return ClientConfig()
+        .firstOrNull { it.id == this[ACTIVE_SERVER_ID] }?.client
+        ?.resolveCascade(CascadeStore.decode(this[AppPreferences.CASCADES_JSON]).orEmpty())
+        ?: return ClientConfig()
     val mode = this[SPLIT_SHARED_MODE]
     return if (own.splitTunnelShared && mode != null) own.copy(
         splitTunnelMode = mode, splitTunnelApps = this[SPLIT_SHARED_APPS].orEmpty()

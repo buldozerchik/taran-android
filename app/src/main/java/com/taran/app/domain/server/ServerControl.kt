@@ -4,6 +4,7 @@ import android.content.Context
 import com.taran.app.data.config.SshConfig
 import com.taran.app.data.control.ControlResponse
 import com.taran.app.data.control.ControlResponseParser
+import com.taran.app.data.server.Cascade
 import com.taran.app.domain.ssh.SSHManager
 import com.taran.app.domain.ssh.SshResult
 import kotlinx.coroutines.Dispatchers
@@ -17,11 +18,13 @@ class ServerControl(
     private val appContext = context.applicationContext
 
     // CR ломает bash построчно - на случай, если ассет прошёл через autocrlf.
-    private val script: String by lazy {
-        appContext.assets.open(SCRIPT_ASSET).bufferedReader(Charsets.UTF_8)
+    private fun asset(name: String) =
+        appContext.assets.open(name).bufferedReader(Charsets.UTF_8)
             .use { it.readText() }
             .replace("\r\n", "\n")
-    }
+
+    private val script by lazy { asset(SCRIPT_ASSET) }
+    private val cascadeScript by lazy { asset("cascade.sh") }
 
     /** Команда запуска скрипта с эскалацией по rootMode (скрипт идёт в stdin). */
     private fun remoteCmd(argv: List<String>, cfg: SshConfig): String {
@@ -40,6 +43,19 @@ class ServerControl(
         cfg.sudoPassword.ifBlank { if (cfg.authType == SshConfig.AUTH_PASSWORD) cfg.password else "" }
 
     suspend fun run(cfg: SshConfig, cmd: ServerCommand): ControlResponse = withContext(Dispatchers.IO) {
+        execute(cfg, cmd.toArgv(), script, cmd is ServerCommand.Apply)
+    }
+
+    suspend fun cascade(cfg: SshConfig, route: Cascade, action: CascadeAction): ControlResponse =
+        withContext(Dispatchers.IO) {
+            require(route.valid() && cfg.ip == route.ip && cfg.port == route.sshPort &&
+                cfg.hostFingerprint == route.fingerprint)
+            execute(cfg, action.arguments(route), cascadeScript, action == CascadeAction.APPLY)
+        }
+
+    private suspend fun execute(
+        cfg: SshConfig, args: List<String>, script: String, installing: Boolean
+    ): ControlResponse = withContext(Dispatchers.IO) {
         if (cfg.ip.isBlank()) {
             return@withContext ControlResponseParser.transportFailure("no SSH config")
         }
@@ -53,13 +69,13 @@ class ServerControl(
             port = cfg.port,
             user = cfg.username,
             pass = cfg.password,
-            command = remoteCmd(cmd.toArgv(), cfg),
+            command = remoteCmd(args, cfg),
             stdin = stdin,
             knownFingerprint = cfg.hostFingerprint.ifEmpty { null },
             sshKey = if (cfg.authType == SshConfig.AUTH_SSH_KEY) cfg.sshKey else "",
             // RPC молчит до конца команды, а read-timeout JSch считает тишину: get.docker.com
             // и docker pull в apply идут минутами.
-            execTimeoutMs = if (cmd is ServerCommand.Apply) APPLY_TIMEOUT_MS else EXEC_TIMEOUT_MS
+            execTimeoutMs = if (installing) APPLY_TIMEOUT_MS else EXEC_TIMEOUT_MS
         )
         when (result) {
             is SshResult.Output -> ControlResponseParser.parse(result.text)
@@ -71,14 +87,16 @@ class ServerControl(
      * Preflight: определяет [SshConfig.rootMode]. Дешёвый exec без большого скрипта.
      * null - транспортная ошибка (соединение не удалось).
      */
-    suspend fun detectRootMode(cfg: SshConfig): String? = withContext(Dispatchers.IO) {
-        val result = ssh.executeSilentCommand(
+    suspend fun detectRootMode(cfg: SshConfig): String? =
+        (probeSsh(cfg) as? SshResult.Output)?.let { classifyRootMode(it.text) }
+
+    suspend fun probeSsh(cfg: SshConfig): SshResult = withContext(Dispatchers.IO) {
+        ssh.executeSilentCommand(
             cfg.ip, cfg.port, cfg.username, cfg.password,
             bashC("id -u; command -v sudo >/dev/null 2>&1 && { sudo -n true 2>/dev/null && echo FT_SUDO_NOPASS || echo FT_SUDO_PASS; }"),
             knownFingerprint = cfg.hostFingerprint.ifEmpty { null },
             sshKey = if (cfg.authType == SshConfig.AUTH_SSH_KEY) cfg.sshKey else ""
         )
-        (result as? SshResult.Output)?.let { classifyRootMode(it.text) }
     }
 
     /** Локальные сборки сервера вшиты только в debug с `taranAar=local` (отладка ядра). */

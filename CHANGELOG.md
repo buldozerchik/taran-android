@@ -1,5 +1,12 @@
 # Changelog
 
+## [6.1.0](https://github.com/buldozerchik/taran-android/compare/v6.0.0...v6.1.0) (2026-12-28)
+
+
+### Features
+
+* добавлен каскад через промежуточный сервер для Direct и Relay ([c689335](https://github.com/buldozerchik/taran-android/commit/c689335eb837a87887b68c7f3f0adadf5534a022))
+
 ## [6.0.0](https://github.com/buldozerchik/taran-android/compare/v5.2.0...v6.0.0) (2026-12-07)
 
 

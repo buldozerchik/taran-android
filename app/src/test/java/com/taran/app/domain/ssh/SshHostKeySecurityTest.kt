@@ -22,6 +22,16 @@ class SshHostKeySecurityTest {
     }
 
     @Test
+    fun inspectionCapturesHostKeyAndStopsBeforeAuthentication() {
+        val repository = TofuHostKeyRepository(null, inspectOnly = true)
+        val session = configuredSession(repository)
+        assertThrows(InvocationTargetException::class.java) {
+            invokeJschHostCheck(session, HOST_KEY)
+        }
+        assertEquals(FINGERPRINT, repository.capturedFingerprint)
+    }
+
+    @Test
     fun knownKeyIsTrustedAgain() {
         val repository = TofuHostKeyRepository(FINGERPRINT)
         val session = configuredSession(repository)

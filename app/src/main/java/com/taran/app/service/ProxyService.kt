@@ -211,7 +211,11 @@ class ProxyService : VpnService() {
         val startReason = if (fresh) "команда START" else "возврат сервиса"
         log.add("Сессия $session: запуск ($startReason), pid=${android.os.Process.myPid()}")
 
-        if (cfg.serverAddress.isBlank() || (cfg.provider != Provider.DIRECT && cfg.connectionLink.isBlank())) {
+        if (cfg.cascadeId.isNotEmpty() && cfg.effectivePeer.isBlank()) {
+            fail(getString(R.string.cascade_stale))
+            return
+        }
+        if (cfg.effectivePeer.isBlank() || (cfg.provider != Provider.DIRECT && cfg.connectionLink.isBlank())) {
             fail(getString(R.string.proxy_error_not_configured))
             return
         }

@@ -25,7 +25,7 @@ object ShareLinkBuilder {
         val tcpMode = if (info.hasRunArgs) info.mode == ProxyMode.TCP else server.opts.tcpMode
         return taranLink(
             provider = server.client.provider,
-            peer = server.client.serverAddress,
+            peer = server.client.effectivePeer,
             transport = if (server.client.useUdp) "udp" else "",
             mode = if (tcpMode) ProxyMode.TCP else "",
             bond = tcpMode && server.client.bond && wgConf.isNullOrBlank(),

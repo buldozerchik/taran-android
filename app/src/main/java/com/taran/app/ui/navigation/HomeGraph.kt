@@ -2,6 +2,8 @@ package com.taran.app.ui.navigation
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.toRoute
+import com.taran.app.ui.screens.cascade.CascadeScreen
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import com.taran.app.ui.screens.home.HomeScreen
@@ -19,12 +21,18 @@ internal fun NavGraphBuilder.homeGraph(
     vkAuthViewModel: VkAuthViewModel
 ) {
     navigation<HomeGraph>(startDestination = Home) {
+        composable<HomeCascade> { entry ->
+            CascadeScreen(entry.toRoute<HomeCascade>().serverId, onBack = { navController.popBackStack() })
+        }
         composable<Home> { entry ->
             HomeScreen(
                 settingsViewModel = settingsViewModel,
                 serverConfigViewModel = serverConfigViewModel,
                 proxyViewModel = proxyViewModel,
                 vkAuthViewModel = vkAuthViewModel,
+                onCascade = { id ->
+                    if (entry.isResumed()) navController.navigate(HomeCascade(id))
+                },
                 // Хаб живёт в графе настроек. Прямой navigate отсюда пушил бы settings-экраны
                 // в стек вкладки "Главная" - save/restore вкладок портится. Поэтому сперва
                 // честно переключаем вкладку, затем пушим хаб в её стек.

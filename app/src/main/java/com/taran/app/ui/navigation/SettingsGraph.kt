@@ -17,6 +17,7 @@ import com.taran.app.ui.screens.settings.AppScreen
 import com.taran.app.ui.screens.settings.NerdScreen
 import com.taran.app.ui.screens.settings.ServersListScreen
 import com.taran.app.ui.screens.settings.SettingsScreen
+import com.taran.app.ui.screens.cascade.CascadeScreen
 import com.taran.app.ui.screens.sshsetup.SshSetupScreen
 import com.taran.app.viewmodel.proxy.ProxyViewModel
 import com.taran.app.viewmodel.proxy.VkAuthViewModel
@@ -42,6 +43,7 @@ internal fun NavGraphBuilder.settingsGraph(
                 vkAvatarPath = vkAuth.profile.avatarPath,
                 onOpenVkAccount = vkAuthViewModel::openAccountSheet,
                 onOpenServers = { navController.navigate(ServersList) },
+                onCascades = { navController.navigate(Cascades()) },
                 onOpenApp = { navController.navigate(AppSettings) },
                 onOpenAdvanced = { navController.navigate(Advanced) },
                 onOpenAbout = { navController.navigate(About) }
@@ -66,6 +68,10 @@ internal fun NavGraphBuilder.settingsGraph(
             )
         }
 
+        composable<Cascades> { entry ->
+            CascadeScreen(entry.toRoute<Cascades>().serverId, onBack = { navController.popBackStack() })
+        }
+
         composable<ServersList> {
             ServersListScreen(
                 settingsViewModel = settingsViewModel,
@@ -84,6 +90,7 @@ internal fun NavGraphBuilder.settingsGraph(
                 serverViewModel = serverViewModel,
                 onBack = { navController.popBackStack() },
                 onOpenConnection = { navController.navigate(ClientSetup(id)) },
+                onCascade = { navController.navigate(Cascades(id)) },
                 onOpenConnectionMode = { navController.navigate(ConnectionMode(id)) },
                 onOpenServerSettings = { navController.navigate(ServerManagement(id)) },
                 onOpenNerdInfo = { navController.navigate(NerdInfo(id)) },

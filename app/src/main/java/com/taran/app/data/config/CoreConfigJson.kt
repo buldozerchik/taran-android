@@ -118,7 +118,7 @@ fun ClientConfig.toCoreJson(
 
     return CoreConfigJson.encode(
         CoreConfigJson(
-            peer = serverAddress,
+            peer = effectivePeer,
             clientId = clientId.ifBlank { ownClientId },
             // Подписок в приложении нет: узел всегда задан руками или ссылкой.
             subUrl = "",

@@ -25,6 +25,7 @@ import com.taran.app.viewmodel.server.ServerViewModel
 import com.taran.app.viewmodel.settings.SettingsViewModel
 import com.taran.app.viewmodel.settings.BackupViewModel
 import com.taran.app.viewmodel.server.ServerConfigViewModel
+import com.taran.app.viewmodel.server.CascadeViewModel
 import com.taran.app.viewmodel.share.ShareViewModel
 import com.taran.app.ui.util.AndroidHaptics
 import com.taran.app.viewmodel.Haptics
@@ -63,6 +64,7 @@ val appModule = module {
     viewModelOf(::ServerViewModel)
     viewModelOf(::SettingsViewModel)
     viewModelOf(::ServerConfigViewModel)
+    viewModel { CascadeViewModel(androidContext(), get(), get(), get()) }
     viewModelOf(::BackupViewModel)
     viewModelOf(::ServerSetupViewModel)
     viewModelOf(::ShareViewModel)

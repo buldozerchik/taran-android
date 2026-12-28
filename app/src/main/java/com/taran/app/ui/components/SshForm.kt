@@ -48,7 +48,9 @@ fun SshFormFields(
     // sudo-пароль для key-auth (password-auth переиспользует логин-пароль).
     // Показывается только при showSudoPassword && key-auth.
     sudoPassword: String = "", onSudoPasswordChange: (String) -> Unit = {},
-    showSudoPassword: Boolean = false
+    showSudoPassword: Boolean = false,
+    fixedHost: Boolean = false,
+    hideHost: Boolean = false
 ) {
     val context = LocalContext.current
     var showPassword by remember { mutableStateOf(false) }
@@ -59,7 +61,8 @@ fun SshFormFields(
     SettingsCard {
         SettingsFieldSlot {
             LabeledTextField(
-                value = ip,
+                value = if (hideHost) "••••••" else ip,
+                readOnly = fixedHost,
                 onValueChange = onIpChange,
                 labelRes = R.string.server_ip_label,
                 placeholderRes = R.string.server_ip_placeholder,
@@ -75,6 +78,7 @@ fun SshFormFields(
         SettingsFieldSlot {
             LabeledTextField(
                 value = port,
+                readOnly = fixedHost,
                 onValueChange = { onPortChange(it.filter { c -> c.isDigit() }) },
                 labelRes = R.string.ssh_port,
                 isError = showErrors && portInvalid,
